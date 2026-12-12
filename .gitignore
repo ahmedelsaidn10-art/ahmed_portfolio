@@ -14,5 +14,5 @@ build/
 coverage/
 *.log
 *.tsbuildinfo
-uploads/
+/uploads/
 backend/src/generated/prisma/
