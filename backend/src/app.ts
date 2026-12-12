@@ -12,6 +12,7 @@ import { publicRouter } from "./routes/public.routes.js";
 import { adminRouter } from "./routes/admin.routes.js";
 
 export const app = express();
+export default app;
 
 type HelmetFactory = (options?: Record<string, unknown>) => import("express").RequestHandler;
 const helmet = helmetImport as unknown as HelmetFactory;
