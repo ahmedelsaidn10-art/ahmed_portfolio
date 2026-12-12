@@ -1,7 +1,7 @@
 import cookieParser from "cookie-parser";
 import cors from "cors";
 import express from "express";
-import * as helmet from "helmet";
+import { createRequire } from "node:module";
 import { env } from "./config/env.js";
 import { errorHandler } from "./middlewares/error.middleware.js";
 import { notFoundHandler } from "./middlewares/not-found.middleware.js";
@@ -13,8 +13,11 @@ import { adminRouter } from "./routes/admin.routes.js";
 
 export const app = express();
 
+type HelmetFactory = (options?: Record<string, unknown>) => import("express").RequestHandler;
+const helmet = createRequire(import.meta.url)("helmet") as HelmetFactory;
+
 app.disable("x-powered-by");
-app.use(helmet.default());
+app.use(helmet());
 app.use(cors({ origin: env.FRONTEND_ORIGIN, credentials: true }));
 app.use(verifyRequestOrigin);
 app.use(cookieParser());
