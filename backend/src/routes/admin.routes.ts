@@ -1,0 +1,23 @@
+import { Router } from "express";
+import { requireAdmin } from "../middlewares/auth.middleware.js";
+import { apiResponse } from "../utils/ApiResponse.js";
+import { getDashboardOverview } from "./admin.repository.js";
+import { adminProjectsRouter } from "../features/projects/projects.routes.js";
+import { aboutRouter } from "../features/about/about.routes.js";
+import { skillsRouter } from "../features/skills/skills.routes.js";
+import { servicesRouter } from "../features/services/services.routes.js";
+import { experienceRouter } from "../features/experience/experience.routes.js";
+import { adminMessagesRouter } from "../features/messages/messages.routes.js";
+import { settingsRouter } from "../features/settings/settings.routes.js";
+import { uploadsRouter } from "../features/uploads/uploads.routes.js";
+
+export const adminRouter = Router();
+adminRouter.get("/dashboard", requireAdmin, async (_request, response) => { response.json(apiResponse(await getDashboardOverview())); });
+adminRouter.use("/projects", adminProjectsRouter);
+adminRouter.use("/about", aboutRouter);
+adminRouter.use("/skills", skillsRouter);
+adminRouter.use("/services", servicesRouter);
+adminRouter.use("/experience", experienceRouter);
+adminRouter.use("/messages", adminMessagesRouter);
+adminRouter.use("/settings", settingsRouter);
+adminRouter.use("/uploads", uploadsRouter);

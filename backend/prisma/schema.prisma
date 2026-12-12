@@ -1,0 +1,169 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ProjectStatus {
+  draft
+  published
+}
+
+enum ExperienceType {
+  education
+  training
+  experience
+}
+
+model Admin {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique @db.VarChar(254)
+  passwordHash String   @db.VarChar(255)
+  sessionVersion Int    @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("admins")
+}
+
+model AboutProfile {
+  id                   String   @id @default(uuid()) @db.Uuid
+  nameEn               String   @db.VarChar(120)
+  nameAr               String   @db.VarChar(120)
+  titleEn              String   @db.VarChar(160)
+  titleAr              String   @db.VarChar(160)
+  location             String   @db.VarChar(120)
+  mainIntroductionEn   String   @db.Text
+  mainIntroductionAr   String   @db.Text
+  additionalIntroEn    String   @default("") @db.Text
+  additionalIntroAr    String   @default("") @db.Text
+  socialLinks          Json     @default("[]")
+  visible              Boolean  @default(true)
+  order                Int      @default(0)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@map("about_profiles")
+}
+
+model Project {
+  id               String        @id @default(uuid()) @db.Uuid
+  slug             String        @unique @db.VarChar(120)
+  nameEn           String        @db.VarChar(160)
+  nameAr           String        @default("") @db.VarChar(160)
+  category         String        @db.VarChar(60)
+  shortEn          String        @db.VarChar(300)
+  shortAr          String        @default("") @db.VarChar(300)
+  overviewEn       String        @db.Text
+  overviewAr       String        @default("") @db.Text
+  features         Json          @default("{\"en\":[],\"ar\":[]}")
+  roleEn           String        @db.Text
+  roleAr           String        @default("") @db.Text
+  coverUrl         String?       @db.Text
+  gallery          Json          @default("[]")
+  technologies     String[]      @default([])
+  liveUrl          String?       @db.Text
+  repositoryUrl    String?       @db.Text
+  status           ProjectStatus @default(draft)
+  featured         Boolean       @default(false)
+  visible          Boolean       @default(true)
+  order            Int           @default(0)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  @@index([status, visible, order])
+  @@index([featured, order])
+  @@map("projects")
+}
+
+model Skill {
+  id          String   @id @default(uuid()) @db.Uuid
+  nameEn      String   @db.VarChar(100)
+  nameAr      String   @default("") @db.VarChar(100)
+  category    String   @db.VarChar(80)
+  descriptionEn String @default("") @db.Text
+  descriptionAr String @default("") @db.Text
+  icon        String   @default("code") @db.VarChar(50)
+  visible     Boolean  @default(true)
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([visible, category, order])
+  @@map("skills")
+}
+
+model Service {
+  id             String   @id @default(uuid()) @db.Uuid
+  nameEn         String   @db.VarChar(120)
+  nameAr         String   @default("") @db.VarChar(120)
+  descriptionEn  String   @db.Text
+  descriptionAr  String   @default("") @db.Text
+  icon           String   @default("web") @db.VarChar(50)
+  active         Boolean  @default(true)
+  order          Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([active, order])
+  @@map("services")
+}
+
+model Experience {
+  id               String         @id @default(uuid()) @db.Uuid
+  titleEn          String         @db.VarChar(160)
+  titleAr          String         @default("") @db.VarChar(160)
+  organizationEn   String         @db.VarChar(180)
+  organizationAr   String         @default("") @db.VarChar(180)
+  type             ExperienceType
+  startDate        DateTime?      @db.Date
+  endDate          DateTime?      @db.Date
+  current          Boolean        @default(false)
+  descriptionEn    String         @default("") @db.Text
+  descriptionAr    String         @default("") @db.Text
+  visible          Boolean        @default(true)
+  order            Int            @default(0)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@index([visible, type, order])
+  @@map("experiences")
+}
+
+model Message {
+  id         String   @id @default(uuid()) @db.Uuid
+  senderName String   @db.VarChar(100)
+  email      String   @db.VarChar(254)
+  subject    String   @db.VarChar(160)
+  body       String   @db.VarChar(5000)
+  isRead     Boolean  @default(false)
+  receivedAt DateTime @default(now())
+
+  @@index([isRead, receivedAt])
+  @@map("messages")
+}
+
+model SiteSettings {
+  id              String   @id @default("main") @db.VarChar(40)
+  siteName        String   @default("Ahmed | Portfolio") @db.VarChar(100)
+  ownerName       String   @default("Ahmed") @db.VarChar(120)
+  professionalTitle String @default("Full-Stack Web Developer") @db.VarChar(160)
+  defaultLanguage String   @default("en") @db.VarChar(2)
+  visibility      String   @default("public") @db.VarChar(20)
+  metaTitleEn     String   @default("") @db.VarChar(60)
+  metaTitleAr     String   @default("") @db.VarChar(60)
+  metaDescriptionEn String @default("") @db.VarChar(160)
+  metaDescriptionAr String @default("") @db.VarChar(160)
+  keywords        String[] @default([])
+  faviconUrl      String?  @db.Text
+  socialLinks     Json     @default("[]")
+  defaultTheme    String   @default("dark") @db.VarChar(10)
+  primaryColor    String   @default("#6366F1") @db.VarChar(7)
+  secondaryColor  String   @default("#06B6D4") @db.VarChar(7)
+  updatedAt       DateTime @updatedAt
+
+  @@map("site_settings")
+}

@@ -1,0 +1,7 @@
+import { prisma } from "../../config/database.js";
+
+export const listSkills = (where: { category?: string; visible?: boolean; q?: string }) => prisma.skill.findMany({ where: { ...(where.category ? { category: where.category } : {}), ...(where.visible === undefined ? {} : { visible: where.visible }), ...(where.q ? { OR: [{ nameEn: { contains: where.q, mode: "insensitive" } }, { nameAr: { contains: where.q, mode: "insensitive" } }] } : {}) }, orderBy: [{ order: "asc" }, { createdAt: "asc" }] });
+export const getSkill = (id: string) => prisma.skill.findUnique({ where: { id } });
+export const createSkill = (data: { name: { en: string; ar: string }; category: string; description: { en: string; ar: string }; icon: string; visible: boolean; order: number }) => prisma.skill.create({ data: { nameEn: data.name.en, nameAr: data.name.ar, category: data.category, descriptionEn: data.description.en, descriptionAr: data.description.ar, icon: data.icon, visible: data.visible, order: data.order } });
+export const updateSkill = (id: string, data: Parameters<typeof createSkill>[0]) => prisma.skill.update({ where: { id }, data: { nameEn: data.name.en, nameAr: data.name.ar, category: data.category, descriptionEn: data.description.en, descriptionAr: data.description.ar, icon: data.icon, visible: data.visible, order: data.order } });
+export const removeSkill = (id: string) => prisma.skill.delete({ where: { id } });

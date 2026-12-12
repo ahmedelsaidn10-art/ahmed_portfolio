@@ -1,0 +1,968 @@
+openapi: 3.1.0
+info:
+  title: Ahmed Portfolio API
+  version: 1.0.0
+  description: |
+    API contract for the portfolio frontend and admin dashboard. All timestamps use ISO 8601 UTC.
+servers:
+  - url: http://localhost:4000/api
+    description: Local backend
+tags:
+  - name: Health
+  - name: Auth
+  - name: Dashboard
+  - name: Projects
+  - name: About
+  - name: Skills
+  - name: Services
+  - name: Experience
+  - name: Messages
+  - name: Settings
+  - name: Uploads
+security: []
+paths:
+  /health:
+    get:
+      tags: [Health]
+      summary: Check API health
+      responses:
+        '200':
+          description: API is available
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean, const: true }
+                  service: { type: string, example: portfolio-api }
+                  status: { type: string, example: ok }
+                required: [success, service, status]
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Sign in the single configured administrator
+      description: There is no public admin registration endpoint. On success, set an HttpOnly, Secure in production, SameSite cookie named portfolio_session.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, minLength: 1, writeOnly: true }
+      responses:
+        '200':
+          description: Authenticated
+          headers:
+            Set-Cookie:
+              schema: { type: string }
+              description: HttpOnly portfolio_session cookie; never return the JWT in JSON.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          admin: { $ref: '#/components/schemas/Admin' }
+                        required: [admin]
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Get current administrator session
+      security: [{ adminCookie: [] }]
+      responses:
+        '200':
+          description: Current admin
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          admin: { $ref: '#/components/schemas/Admin' }
+                        required: [admin]
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Sign out and clear the session cookie
+      security: [{ adminCookie: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /auth/email:
+    patch:
+      tags: [Auth]
+      summary: Change administrator email after password confirmation
+      security: [{ adminCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [currentPassword, newEmail]
+              properties:
+                currentPassword: { type: string, writeOnly: true }
+                newEmail: { type: string, format: email }
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /auth/password:
+    patch:
+      tags: [Auth]
+      summary: Change administrator password
+      security: [{ adminCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [currentPassword, newPassword]
+              properties:
+                currentPassword: { type: string, writeOnly: true }
+                newPassword: { type: string, minLength: 12, maxLength: 128, writeOnly: true }
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /admin/dashboard:
+    get:
+      tags: [Dashboard]
+      summary: Get aggregated overview counts and recent messages
+      security: [{ adminCookie: [] }]
+      responses:
+        '200':
+          description: Overview data aggregated from existing features
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          counts:
+                            type: object
+                            properties:
+                              projects: { type: integer }
+                              publishedProjects: { type: integer }
+                              unreadMessages: { type: integer }
+                              skills: { type: integer }
+                              services: { type: integer }
+                            required: [projects, publishedProjects, unreadMessages, skills, services]
+                          recentMessages:
+                            type: array
+                            items: { $ref: '#/components/schemas/Message' }
+                        required: [counts, recentMessages]
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /public/portfolio:
+    get:
+      tags: [Projects, About, Skills, Services, Experience, Settings]
+      summary: Get all visible public portfolio content
+      parameters:
+        - { in: query, name: locale, schema: { type: string, enum: [en, ar], default: en } }
+      responses:
+        '200':
+          description: Public content, excluding drafts and hidden records
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          profile: { $ref: '#/components/schemas/About' }
+                          projects: { type: array, items: { $ref: '#/components/schemas/HomepageProject' } }
+                          skills: { type: array, items: { $ref: '#/components/schemas/Skill' } }
+                          services: { type: array, items: { $ref: '#/components/schemas/Service' } }
+                          experience: { type: array, items: { $ref: '#/components/schemas/Experience' } }
+                          settings: { $ref: '#/components/schemas/PublicSettings' }
+                        required: [profile, projects, skills, services, experience, settings]
+  /public/projects:
+    get:
+      tags: [Projects]
+      summary: List published and visible projects
+      parameters:
+        - { in: query, name: q, schema: { type: string, maxLength: 100 } }
+        - { in: query, name: category, schema: { type: string } }
+        - { in: query, name: featured, schema: { type: boolean } }
+        - { in: query, name: page, schema: { type: integer, minimum: 1, default: 1 } }
+        - { in: query, name: limit, schema: { type: integer, minimum: 1, maximum: 100, default: 12 } }
+      responses:
+        '200':
+          description: Public project page
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          items: { type: array, items: { $ref: '#/components/schemas/Project' } }
+                          pagination: { $ref: '#/components/schemas/Pagination' }
+                        required: [items, pagination]
+  /public/projects/{slug}:
+    get:
+      tags: [Projects]
+      summary: Get a published project by slug
+      parameters:
+        - { in: path, name: slug, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Project details
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          project: { $ref: '#/components/schemas/Project' }
+                        required: [project]
+        '404': { $ref: '#/components/responses/NotFound' }
+  /public/messages:
+    post:
+      tags: [Messages]
+      summary: Submit a visitor contact message
+      description: Public endpoint; validate and rate limit submissions. Do not expose admin-only message fields.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [senderName, email, subject, body]
+              properties:
+                senderName: { type: string, minLength: 2, maxLength: 100 }
+                email: { type: string, format: email, maxLength: 254 }
+                subject: { type: string, minLength: 3, maxLength: 160 }
+                body: { type: string, minLength: 10, maxLength: 5000 }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  /admin/projects:
+    get:
+      tags: [Projects]
+      summary: List all projects, including drafts and hidden items
+      security: [{ adminCookie: [] }]
+      parameters:
+        - { in: query, name: q, schema: { type: string, maxLength: 100 } }
+        - { in: query, name: status, schema: { type: string, enum: [draft, published] } }
+        - { in: query, name: featured, schema: { type: boolean } }
+        - { in: query, name: page, schema: { type: integer, minimum: 1, default: 1 } }
+        - { in: query, name: limit, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+      responses:
+        '200':
+          description: Admin project page
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          items: { type: array, items: { $ref: '#/components/schemas/Project' } }
+                          pagination: { $ref: '#/components/schemas/Pagination' }
+                        required: [items, pagination]
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [Projects]
+      summary: Create a project
+      security: [{ adminCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProjectInput' }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /admin/projects/{id}:
+    parameters:
+      - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [Projects]
+      summary: Get a project for editing
+      security: [{ adminCookie: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Projects]
+      summary: Update a project
+      security: [{ adminCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProjectInput' }
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    delete:
+      tags: [Projects]
+      summary: Delete a project
+      security: [{ adminCookie: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /admin/about:
+    get:
+      tags: [About]
+      summary: Get profile content for editing
+      security: [{ adminCookie: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    put:
+      tags: [About]
+      summary: Replace profile content
+      security: [{ adminCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AboutInput' }
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /admin/skills:
+    get:
+      tags: [Skills]
+      summary: List skills
+      security: [{ adminCookie: [] }]
+      parameters:
+        - { in: query, name: q, schema: { type: string } }
+        - { in: query, name: category, schema: { type: string } }
+        - { in: query, name: visible, schema: { type: boolean } }
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [Skills]
+      summary: Create a skill
+      security: [{ adminCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SkillInput' }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /admin/skills/{id}:
+    parameters:
+      - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+    patch:
+      tags: [Skills]
+      summary: Update a skill
+      security: [{ adminCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SkillInput' }
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    delete:
+      tags: [Skills]
+      summary: Delete a skill
+      security: [{ adminCookie: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /admin/services:
+    get:
+      tags: [Services]
+      summary: List services
+      security: [{ adminCookie: [] }]
+      parameters:
+        - { in: query, name: q, schema: { type: string } }
+        - { in: query, name: active, schema: { type: boolean } }
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [Services]
+      summary: Create a service
+      security: [{ adminCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ServiceInput' }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /admin/services/{id}:
+    parameters:
+      - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+    patch:
+      tags: [Services]
+      summary: Update a service
+      security: [{ adminCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ServiceInput' }
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    delete:
+      tags: [Services]
+      summary: Delete a service
+      security: [{ adminCookie: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /admin/experience:
+    get:
+      tags: [Experience]
+      summary: List education, training, and experience records
+      security: [{ adminCookie: [] }]
+      parameters:
+        - { in: query, name: type, schema: { type: string, enum: [education, training, experience] } }
+        - { in: query, name: visible, schema: { type: boolean } }
+        - { in: query, name: q, schema: { type: string } }
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [Experience]
+      summary: Create an education, training, or experience record
+      security: [{ adminCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ExperienceInput' }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /admin/experience/{id}:
+    parameters:
+      - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+    patch:
+      tags: [Experience]
+      summary: Update an experience record
+      security: [{ adminCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ExperienceInput' }
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    delete:
+      tags: [Experience]
+      summary: Delete an experience record
+      security: [{ adminCookie: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /admin/messages:
+    get:
+      tags: [Messages]
+      summary: List visitor messages
+      security: [{ adminCookie: [] }]
+      parameters:
+        - { in: query, name: q, schema: { type: string } }
+        - { in: query, name: status, schema: { type: string, enum: [all, read, unread], default: all } }
+        - { in: query, name: page, schema: { type: integer, minimum: 1, default: 1 } }
+        - { in: query, name: limit, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+      responses:
+        '200':
+          description: Messages and pagination metadata
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          items: { type: array, items: { $ref: '#/components/schemas/Message' } }
+                          pagination: { $ref: '#/components/schemas/Pagination' }
+                          counts:
+                            type: object
+                            properties:
+                              all: { type: integer }
+                              read: { type: integer }
+                              unread: { type: integer }
+                            required: [all, read, unread]
+                        required: [items, pagination, counts]
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /admin/messages/{id}:
+    parameters:
+      - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [Messages]
+      summary: Get message details
+      security: [{ adminCookie: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Messages]
+      summary: Mark message read or unread
+      security: [{ adminCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [isRead]
+              properties:
+                isRead: { type: boolean }
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    delete:
+      tags: [Messages]
+      summary: Delete a message
+      security: [{ adminCookie: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /admin/settings:
+    get:
+      tags: [Settings]
+      summary: Get all editable portfolio settings
+      security: [{ adminCookie: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    put:
+      tags: [Settings]
+      summary: Save all portfolio settings
+      security: [{ adminCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SettingsInput' }
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /admin/settings/reset:
+    post:
+      tags: [Settings]
+      summary: Restore configurable settings to system defaults
+      security: [{ adminCookie: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /admin/uploads:
+    post:
+      tags: [Uploads]
+      summary: Upload a portfolio image to Cloudinary
+      description: Accept one image at a time. Return its persistent secure URL and provider identifier. Maximum 5 MiB; allowed formats JPEG, PNG, and WebP. Favicon may also use ICO or SVG with a 1 MiB limit.
+      security: [{ adminCookie: [] }]
+      requestBody:
+        required: true
+          content:
+            application/json:
+            schema:
+              type: object
+                required: [dataUri, purpose]
+              properties:
+                  dataUri: { type: string, maxLength: 6990507, description: Base64 data URI for a JPEG, PNG, or WebP image }
+                purpose: { type: string, enum: [project-cover, project-gallery, favicon] }
+      responses:
+        '201':
+          description: Uploaded asset
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          url: { type: string, format: uri }
+                          publicId: { type: string }
+                          width: { type: integer }
+                          height: { type: integer }
+                        required: [url, publicId]
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+
+components:
+  securitySchemes:
+    adminCookie:
+      type: apiKey
+      in: cookie
+      name: portfolio_session
+  schemas:
+    SuccessEnvelope:
+      type: object
+      properties:
+        success: { type: boolean, const: true }
+        message: { type: string }
+        data: {}
+      required: [success]
+    ErrorEnvelope:
+      type: object
+      properties:
+        success: { type: boolean, const: false }
+        error:
+          type: object
+          properties:
+            code: { type: string, example: VALIDATION_ERROR }
+            message: { type: string }
+            details:
+              type: array
+              items:
+                type: object
+                properties:
+                  field: { type: string }
+                  message: { type: string }
+                required: [field, message]
+          required: [code, message]
+      required: [success, error]
+    Admin:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string, format: email }
+      required: [id, email]
+    LocalizedText:
+      type: object
+      properties:
+        en: { type: string }
+        ar: { type: string }
+      required: [en, ar]
+    SocialLink:
+      type: object
+      properties:
+        label: { type: string, maxLength: 50 }
+        url: { type: string, format: uri, maxLength: 2048 }
+      required: [label, url]
+    About:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { $ref: '#/components/schemas/LocalizedText' }
+        title: { $ref: '#/components/schemas/LocalizedText' }
+        location: { type: string, maxLength: 120 }
+        mainIntroduction: { $ref: '#/components/schemas/LocalizedText' }
+        additionalIntroduction: { $ref: '#/components/schemas/LocalizedText' }
+        socialLinks: { type: array, items: { $ref: '#/components/schemas/SocialLink' } }
+        visible: { type: boolean }
+        order: { type: integer, minimum: 0 }
+        updatedAt: { type: string, format: date-time }
+      required: [name, title, location, mainIntroduction, additionalIntroduction, socialLinks, visible, order]
+    AboutInput:
+      type: object
+      properties:
+        name: { $ref: '#/components/schemas/LocalizedText' }
+        title: { $ref: '#/components/schemas/LocalizedText' }
+        location: { type: string, maxLength: 120 }
+        mainIntroduction: { $ref: '#/components/schemas/LocalizedText' }
+        additionalIntroduction: { $ref: '#/components/schemas/LocalizedText' }
+        socialLinks: { type: array, items: { $ref: '#/components/schemas/SocialLink' } }
+        visible: { type: boolean }
+        order: { type: integer, minimum: 0 }
+      required: [name, title, location, mainIntroduction, additionalIntroduction, socialLinks, visible, order]
+    Project:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        slug: { type: string, pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$' }
+        name: { $ref: '#/components/schemas/LocalizedText' }
+        category: { type: string, enum: [Full-Stack, Frontend, Backend] }
+        shortDescription: { $ref: '#/components/schemas/LocalizedText' }
+        overview: { $ref: '#/components/schemas/LocalizedText' }
+        features:
+          type: object
+          properties:
+            en: { type: array, items: { type: string, maxLength: 300 } }
+            ar: { type: array, items: { type: string, maxLength: 300 } }
+          required: [en, ar]
+        roleDescription: { $ref: '#/components/schemas/LocalizedText' }
+        coverUrl: { type: string, format: uri }
+        gallery:
+          type: array
+          items:
+            type: object
+            properties:
+              url: { type: string, format: uri }
+              alt: { $ref: '#/components/schemas/LocalizedText' }
+              order: { type: integer, minimum: 0 }
+            required: [url, alt, order]
+        technologies: { type: array, items: { type: string, maxLength: 50 }, uniqueItems: true }
+        liveUrl: { type: [string, 'null'], format: uri }
+        repositoryUrl: { type: [string, 'null'], format: uri }
+        status: { type: string, enum: [draft, published] }
+        featured: { type: boolean }
+        visible: { type: boolean }
+        order: { type: integer, minimum: 0 }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+      required: [id, slug, name, category, shortDescription, overview, features, roleDescription, gallery, technologies, status, featured, visible, order, createdAt, updatedAt]
+    HomepageProject:
+      type: object
+      properties:
+        slug: { type: string, pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$' }
+        name: { $ref: '#/components/schemas/LocalizedText' }
+        category: { type: string, enum: [Full-Stack, Frontend, Backend] }
+        shortDescription: { $ref: '#/components/schemas/LocalizedText' }
+        coverUrl: { type: [string, 'null'], format: uri }
+        featured: { type: boolean }
+        technologies: { type: array, items: { type: string, maxLength: 50 } }
+        liveUrl: { type: [string, 'null'], format: uri }
+        repositoryUrl: { type: [string, 'null'], format: uri }
+      required: [slug, name, category, shortDescription, featured, technologies]
+    ProjectInput:
+      type: object
+      properties:
+        name: { $ref: '#/components/schemas/LocalizedText' }
+        slug: { type: string, pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$' }
+        category: { type: string, enum: [Full-Stack, Frontend, Backend] }
+        shortDescription: { $ref: '#/components/schemas/LocalizedText' }
+        overview: { $ref: '#/components/schemas/LocalizedText' }
+        features:
+          type: object
+          properties:
+            en: { type: array, items: { type: string, maxLength: 300 } }
+            ar: { type: array, items: { type: string, maxLength: 300 } }
+          required: [en, ar]
+        roleDescription: { $ref: '#/components/schemas/LocalizedText' }
+        coverUrl: { type: [string, 'null'], format: uri }
+        gallery: { type: array, items: { $ref: '#/components/schemas/Project/properties/gallery/items' } }
+        technologies: { type: array, items: { type: string, maxLength: 50 }, uniqueItems: true }
+        liveUrl: { type: [string, 'null'], format: uri }
+        repositoryUrl: { type: [string, 'null'], format: uri }
+        status: { type: string, enum: [draft, published] }
+        featured: { type: boolean, default: false }
+        visible: { type: boolean, default: true }
+        order: { type: integer, minimum: 0 }
+      required: [name, category, shortDescription, overview, features, roleDescription, technologies, status, featured, visible, order]
+    Skill:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { $ref: '#/components/schemas/LocalizedText' }
+        category: { type: string, enum: [Frontend Development, Backend Development, 'Databases & ORM', 'Tools & Technologies'] }
+        description: { $ref: '#/components/schemas/LocalizedText' }
+        icon: { type: string, maxLength: 50 }
+        visible: { type: boolean }
+        order: { type: integer, minimum: 0 }
+      required: [id, name, category, description, icon, visible, order]
+    SkillInput:
+      type: object
+      properties:
+        name: { $ref: '#/components/schemas/LocalizedText' }
+        category: { type: string, enum: [Frontend Development, Backend Development, 'Databases & ORM', 'Tools & Technologies'] }
+        description: { $ref: '#/components/schemas/LocalizedText' }
+        icon: { type: string, maxLength: 50 }
+        visible: { type: boolean, default: true }
+        order: { type: integer, minimum: 0 }
+      required: [name, category, description, icon, visible, order]
+    Service:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { $ref: '#/components/schemas/LocalizedText' }
+        description: { $ref: '#/components/schemas/LocalizedText' }
+        icon: { type: string, maxLength: 50 }
+        active: { type: boolean }
+        order: { type: integer, minimum: 0 }
+      required: [id, name, description, icon, active, order]
+    ServiceInput:
+      type: object
+      properties:
+        name: { $ref: '#/components/schemas/LocalizedText' }
+        description: { $ref: '#/components/schemas/LocalizedText' }
+        icon: { type: string, maxLength: 50 }
+        active: { type: boolean, default: true }
+        order: { type: integer, minimum: 0 }
+      required: [name, description, icon, active, order]
+    Experience:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        title: { $ref: '#/components/schemas/LocalizedText' }
+        organization: { $ref: '#/components/schemas/LocalizedText' }
+        type: { type: string, enum: [education, training, experience] }
+        startDate: { type: [string, 'null'], format: date }
+        endDate: { type: [string, 'null'], format: date }
+        current: { type: boolean }
+        description: { $ref: '#/components/schemas/LocalizedText' }
+        visible: { type: boolean }
+        order: { type: integer, minimum: 0 }
+      required: [id, title, organization, type, startDate, endDate, current, description, visible, order]
+    ExperienceInput:
+      type: object
+      properties:
+        title: { $ref: '#/components/schemas/LocalizedText' }
+        organization: { $ref: '#/components/schemas/LocalizedText' }
+        type: { type: string, enum: [education, training, experience] }
+        startDate: { type: [string, 'null'], format: date }
+        endDate: { type: [string, 'null'], format: date }
+        current: { type: boolean, default: false }
+        description: { $ref: '#/components/schemas/LocalizedText' }
+        visible: { type: boolean, default: true }
+        order: { type: integer, minimum: 0 }
+      required: [title, organization, type, startDate, endDate, current, description, visible, order]
+    Message:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        senderName: { type: string, minLength: 2, maxLength: 100 }
+        email: { type: string, format: email }
+        subject: { type: string, maxLength: 160 }
+        body: { type: string, maxLength: 5000 }
+        isRead: { type: boolean }
+        receivedAt: { type: string, format: date-time }
+      required: [id, senderName, email, subject, body, isRead, receivedAt]
+    PublicSettings:
+      type: object
+      properties:
+        siteName: { type: string, maxLength: 100 }
+        ownerName: { type: string, maxLength: 120 }
+        professionalTitle: { type: string, maxLength: 160 }
+        defaultLanguage: { type: string, enum: [en, ar] }
+        visibility: { type: string, enum: [public, maintenance] }
+        seo:
+          type: object
+          properties:
+            title: { $ref: '#/components/schemas/LocalizedText' }
+            description: { $ref: '#/components/schemas/LocalizedText' }
+            keywords: { type: array, items: { type: string, maxLength: 50 } }
+            faviconUrl: { type: [string, 'null'], format: uri }
+          required: [title, description, keywords]
+        socialLinks: { type: array, items: { $ref: '#/components/schemas/SocialLink' } }
+        appearance:
+          type: object
+          properties:
+            defaultTheme: { type: string, enum: [dark, light] }
+            primaryColor: { type: string, pattern: '^#[0-9A-Fa-f]{6}$' }
+            secondaryColor: { type: string, pattern: '^#[0-9A-Fa-f]{6}$' }
+          required: [defaultTheme, primaryColor, secondaryColor]
+      required: [siteName, ownerName, professionalTitle, defaultLanguage, visibility, seo, socialLinks, appearance]
+    SettingsInput:
+      $ref: '#/components/schemas/PublicSettings'
+    Pagination:
+      type: object
+      properties:
+        page: { type: integer, minimum: 1 }
+        limit: { type: integer, minimum: 1 }
+        totalItems: { type: integer, minimum: 0 }
+        totalPages: { type: integer, minimum: 0 }
+      required: [page, limit, totalItems, totalPages]
+  responses:
+    Success:
+      description: Successful operation
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/SuccessEnvelope' }
+    Created:
+      description: Resource created
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/SuccessEnvelope' }
+    Unauthorized:
+      description: Missing, expired, or invalid admin session
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+    ValidationError:
+      description: Request data failed validation
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+    RateLimited:
+      description: Too many requests
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+    PayloadTooLarge:
+      description: Uploaded file exceeds the configured limit
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+    UnsupportedMediaType:
+      description: File type is not allowed
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }

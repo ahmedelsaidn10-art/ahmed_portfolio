@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: ahmed-portfolio-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: >-
+      npm ci
+      && npm run db:generate --workspace=backend
+      && npm run db:deploy --workspace=backend
+      && npm run db:seed --workspace=backend
+      && npm run build --workspace=backend
+    startCommand: npm run start --workspace=backend
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: FRONTEND_ORIGIN
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
