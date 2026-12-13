@@ -187,7 +187,7 @@ export default function HomePage() {
 
       <section className="section section-border" id="about">
         <div className="container about-grid about-grid-reference">
-            <div className="about-copy"><h2>{t("aboutTitle")}</h2><p>{profile.about}</p><Link className="button-secondary about-more" href="#experience">{t("learnMore")} <ArrowRight size={15} /></Link></div>
+            <div className="about-copy"><h2>{t("aboutTitle")}</h2><p>{profile.about}</p></div>
             <div className="about-feature-grid">
               <article className="focus-card"><span className="feature-icon"><Monitor size={21} /></span><h3>{t("aboutFrontendTitle")}</h3><p>{t("aboutFrontendDescription")}</p></article>
               <article className="focus-card"><span className="feature-icon"><Code2 size={21} /></span><h3>{t("aboutBackendTitle")}</h3><p>{t("aboutBackendDescription")}</p></article>
@@ -198,7 +198,7 @@ export default function HomePage() {
 
       <section className="section section-border" id="skills">
         <div className="container skills-section">
-          <div className="skills-section-head"><div><h2>{t("skillsTitle")}</h2><p>{t("skillsDescription")}</p></div><Link className="button-secondary" href="#skills">{t("viewAllSkills")} <ArrowRight size={16} /></Link></div>
+          <div className="skills-section-head"><div><h2>{t("skillsTitle")}</h2><p>{t("skillsDescription")}</p></div></div>
           <div className="skill-grid-reference">{skillGroups.map((group, index) => { const Icon = skillIcons[index % skillIcons.length]; return <article className="skill-category-card" key={group}><div className="skill-category-title"><Icon size={22} /><h3>{skillGroupLabel(group)}</h3></div><div className="skill-chip-list">{skills.filter((skill) => skill.group === group).map((skill) => <span className="skill-chip" key={skill.name}>{skill.name}</span>)}</div></article>; })}</div>
         </div>
       </section>
