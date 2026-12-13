@@ -47,7 +47,7 @@ export function AdminProjectsManagement() {
     });
   }, [filter, projects, search]);
 
-  function previewLoadingState() { setPreviewLoading(true); setApiError(false); void loadProjects(); }
+  function refreshProjects() { setPreviewLoading(true); setApiError(false); void loadProjects(); }
 
   const stats = [
     { label: t("totalProjects"), value: projects.length, icon: FolderOpen, tone: "indigo" },
@@ -62,7 +62,7 @@ export function AdminProjectsManagement() {
   ];
 
   if (previewLoading) return <PageLoading label={stateText("loadingProjects")} />;
-  if (apiError) return <PageLoadError title={stateText("loadErrorTitle")} description={stateText("loadErrorDescription")} retryLabel={stateText("retry")} onRetry={previewLoadingState} />;
+  if (apiError) return <PageLoadError title={stateText("loadErrorTitle")} description={stateText("loadErrorDescription")} retryLabel={stateText("retry")} onRetry={refreshProjects} />;
 
   return (
     <main className="admin-projects-page">
@@ -86,9 +86,9 @@ export function AdminProjectsManagement() {
           <div className="admin-project-filters" role="tablist" aria-label={t("projectStatusFilters")}>
             {filters.map(({ key, label }) => <button key={key} type="button" role="tab" aria-selected={filter === key} className={filter === key ? "is-selected" : ""} onClick={() => setFilter(key)}>{label}</button>)}
           </div>
-          <button className="admin-project-loading-preview" type="button" onClick={previewLoadingState} aria-label={t("previewLoadingState")} title={t("previewLoadingState")}>
+          <button className="admin-project-refresh" type="button" onClick={refreshProjects} aria-label={t("refreshProjects")} title={t("refreshProjects")} disabled={previewLoading}>
             {previewLoading ? <LoaderCircle size={16} className="is-spinning" /> : <RefreshCw size={16} />}
-            <span className="sr-only">{t("previewLoadingState")}</span>
+            <span className="sr-only">{t("refreshProjects")}</span>
           </button>
         </div>
       </section>

@@ -43,7 +43,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 
   return (
     <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} data-theme={theme} data-scroll-behavior="smooth" className={`${inter.variable} ${cairo.variable} ${sourceCodePro.variable}`}>
-      <body><UiPreferencesProvider initialLocale={locale} initialTheme={theme}>{children}</UiPreferencesProvider></body>
+      <body><UiPreferencesProvider initialLocale={locale} initialTheme={theme} hasSavedTheme={savedTheme === "light" || savedTheme === "dark"}>{children}</UiPreferencesProvider></body>
     </html>
   );
 }

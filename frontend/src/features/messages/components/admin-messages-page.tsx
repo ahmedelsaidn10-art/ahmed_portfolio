@@ -60,18 +60,18 @@ export function AdminMessagesPage() {
 
   async function openMessage(message: InboxMessage) {
     setSelectedId(message.id);
-    if (!message.isRead) { try { const updated = await messagesApi.setRead(message.id, true); setMessages((current) => current.map((item) => item.id === message.id ? updated : item)); } catch { setToast(rtl ? "ØªØ¹Ø°Ø± ØªØ­Ø¯ÙŠØ« Ø­Ø§Ù„Ø© Ø§Ù„Ø±Ø³Ø§Ù„Ø©." : "Could not update the message."); } }
+    if (!message.isRead) { try { const updated = await messagesApi.setRead(message.id, true); setMessages((current) => current.map((item) => item.id === message.id ? updated : item)); } catch { setToast(rtl ? "تعذر تحديث حالة الرسالة." : "Could not update the message."); } }
   }
 
   async function toggleRead(message: InboxMessage) {
-    try { await messagesApi.setRead(message.id, !message.isRead); } catch { setToast(rtl ? "ØªØ¹Ø°Ø± ØªØ­Ø¯ÙŠØ« Ø­Ø§Ù„Ø© Ø§Ù„Ø±Ø³Ø§Ù„Ø©." : "Could not update the message."); return; }
+    try { await messagesApi.setRead(message.id, !message.isRead); } catch { setToast(rtl ? "تعذر تحديث حالة الرسالة." : "Could not update the message."); return; }
     setMessages((current) => current.map((item) => item.id === message.id ? { ...item, isRead: !item.isRead } : item));
     setToast(message.isRead ? t("toastMarkedUnread") : t("toastMarkedRead"));
   }
 
   async function confirmDelete() {
     if (!deleteId) return;
-    try { await messagesApi.remove(deleteId); } catch { setToast(rtl ? "ØªØ¹Ø°Ø± Ø­Ø°Ù Ø§Ù„Ø±Ø³Ø§Ù„Ø©." : "Could not delete the message."); return; }
+    try { await messagesApi.remove(deleteId); } catch { setToast(rtl ? "تعذر حذف الرسالة." : "Could not delete the message."); return; }
     setMessages((current) => current.filter((item) => item.id !== deleteId));
     setSelectedId(null);
     setDeleteId(null);
@@ -81,7 +81,7 @@ export function AdminMessagesPage() {
   async function refreshInbox() {
     setRefreshing(true);
     try { const { items } = await messagesApi.list({ limit: 100 }); setMessages(items); setApiError(false); setToast(t("toastRefreshed")); }
-    catch { setApiError(true); setToast(rtl ? "ØªØ¹Ø°Ø± ØªØ­Ù…ÙŠÙ„ Ø§Ù„Ø±Ø³Ø§Ø¦Ù„." : "Could not load messages."); }
+    catch { setApiError(true); setToast(rtl ? "تعذر تحميل الرسائل." : "Could not load messages."); }
     finally { setRefreshing(false); }
   }
 
@@ -100,7 +100,7 @@ export function AdminMessagesPage() {
 
   return (
     <main className="admin-messages-page" dir={rtl ? "rtl" : "ltr"}>
-      {apiError && <div className="admin-message-api-warning" role="alert">{rtl ? "ØªØ¹Ø°Ø± Ø§Ù„Ø§ØªØµØ§Ù„ Ø¨Ø®Ø¯Ù…Ø© Ø§Ù„Ø±Ø³Ø§Ø¦Ù„. Ø£Ø¹Ø¯ Ø§Ù„Ù…Ø­Ø§ÙˆÙ„Ø©." : "Could not connect to the messages API. Please retry."}</div>}
+      {apiError && <div className="admin-message-api-warning" role="alert">{rtl ? "تعذر الاتصال بخدمة الرسائل. أعد المحاولة." : "Could not connect to the messages API. Please retry."}</div>}
       <section className="admin-message-stat-grid" aria-label={t("statisticsLabel")}>
         {stats.map(({ label, value, icon: Icon, tone }) => <article className="admin-message-stat-card" key={label}>
           <div><span>{label}</span><strong>{value}</strong></div>
@@ -126,7 +126,7 @@ export function AdminMessagesPage() {
       </section> : filteredMessages.length === 0 ? <section className="admin-message-empty-state is-no-results">
         <span><SearchX size={27} /></span><h2>{t("noResultsTitle")}</h2><p>{t("noResultsDescription")}</p><button type="button" onClick={() => { setQuery(""); setFilter("all"); }}>{t("clearFilters")}</button>
       </section> : <section className="admin-message-list" aria-label={t("allMessages")}>
-        {visibleMessages.map((message) => <article className={`admin-message-card${message.isRead ? " is-read" : " is-unread"}`} key={message.id}>
+        {visibleMessages.map((message) => <article className={`admin-message-card${message.isRead ? " is-read" : " is-unread"}`} key={message.id} tabIndex={0} aria-label={`${t("viewMessage")}: ${message.subject}`} onClick={(event) => { if (event.target instanceof HTMLElement && event.target.closest("button, a")) return; void openMessage(message); }} onKeyDown={(event) => { if (event.target !== event.currentTarget) return; if (event.key === "Enter" || event.key === " ") { event.preventDefault(); void openMessage(message); } }}>
           <div className="admin-message-card-heading">
             <div className="admin-message-sender-line">
               {!message.isRead && <span className="admin-message-unread-dot" aria-label={t("statusUnread")} />}

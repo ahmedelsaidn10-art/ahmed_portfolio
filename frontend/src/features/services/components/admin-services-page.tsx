@@ -29,7 +29,7 @@ export function AdminServicesPage() {
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [toast, setToast] = useState("");
 
-  useEffect(() => { let active = true; servicesApi.list().then((items) => { if (active) setServices(items.map((item) => ({ id: item.id, nameEn: item.name.en, nameAr: item.name.ar, descriptionEn: item.description.en, descriptionAr: item.description.ar, icon: item.icon, order: item.order, active: item.active }))); }).catch(() => { if (active) setToast(rtl ? "ØªØ¹Ø°Ø± ØªØ­Ù…ÙŠÙ„ Ø§Ù„Ø®Ø¯Ù…Ø§Øª Ù…Ù† Ø§Ù„Ø®Ø§Ø¯Ù…." : "Could not load services from the API."); }).finally(() => { if (active) setLoading(false); }); return () => { active = false; }; }, [rtl]);
+  useEffect(() => { let active = true; servicesApi.list().then((items) => { if (active) setServices(items.map((item) => ({ id: item.id, nameEn: item.name.en, nameAr: item.name.ar, descriptionEn: item.description.en, descriptionAr: item.description.ar, icon: item.icon, order: item.order, active: item.active }))); }).catch(() => { if (active) setToast(rtl ? "تعذر تحميل الخدمات من الخادم." : "Could not load services from the API."); }).finally(() => { if (active) setLoading(false); }); return () => { active = false; }; }, [rtl]);
 
   const visibleServices = useMemo(() => services.slice().sort((a, b) => a.order - b.order).filter((service) => filter === "all" || service.active === (filter === "active")).filter((service) => !query.trim() || `${service.nameEn} ${service.nameAr}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())), [filter, query, services]);
   const stats = [
@@ -51,27 +51,27 @@ export function AdminServicesPage() {
     if (!form.nameEn.trim() || !form.nameAr.trim() || !form.descriptionEn.trim() || !form.descriptionAr.trim()) { setFormError(true); return; }
     const payload = { name: { en: form.nameEn, ar: form.nameAr }, description: { en: form.descriptionEn, ar: form.descriptionAr }, icon: form.icon, order: form.order, active: form.active };
     try { const result = editingId ? await servicesApi.update(editingId, payload) : await servicesApi.create(payload); const record = { id: result.id, nameEn: result.name.en, nameAr: result.name.ar, descriptionEn: result.description.en, descriptionAr: result.description.ar, icon: result.icon, order: result.order, active: result.active }; if (editingId) setServices((current) => current.map((service) => service.id === editingId ? record : service)); else setServices((current) => [...current, record]); }
-    catch { setToast(rtl ? "ØªØ¹Ø°Ø± Ø­ÙØ¸ Ø§Ù„Ø®Ø¯Ù…Ø©. Ø­Ø§ÙˆÙ„ Ù…Ø±Ø© Ø£Ø®Ø±Ù‰." : "Could not save the service. Please try again."); return; }
+    catch { setToast(rtl ? "تعذر حفظ الخدمة. حاول مرة أخرى." : "Could not save the service. Please try again."); return; }
     setModalOpen(false);
     setToast(editingId ? t("toastUpdated") : t("toastSaved"));
     setFormError(false);
   }
 
   async function toggleActive(service: Service) {
-    try { await servicesApi.update(service.id, { name: { en: service.nameEn, ar: service.nameAr }, description: { en: service.descriptionEn, ar: service.descriptionAr }, icon: service.icon, order: service.order, active: !service.active }); } catch { setToast(rtl ? "ØªØ¹Ø°Ø± ØªØ­Ø¯ÙŠØ« Ø¸Ù‡ÙˆØ± Ø§Ù„Ø®Ø¯Ù…Ø©." : "Could not update service visibility."); return; }
+    try { await servicesApi.update(service.id, { name: { en: service.nameEn, ar: service.nameAr }, description: { en: service.descriptionEn, ar: service.descriptionAr }, icon: service.icon, order: service.order, active: !service.active }); } catch { setToast(rtl ? "تعذر تحديث ظهور الخدمة." : "Could not update service visibility."); return; }
     setServices((current) => current.map((item) => item.id === service.id ? { ...item, active: !item.active } : item));
     setToast(service.active ? t("toastHidden") : t("toastShown"));
   }
 
   async function confirmDelete() {
     if (!deleteId) return;
-    try { await servicesApi.remove(deleteId); } catch { setToast(rtl ? "ØªØ¹Ø°Ø± Ø­Ø°Ù Ø§Ù„Ø®Ø¯Ù…Ø©." : "Could not delete the service."); return; }
+    try { await servicesApi.remove(deleteId); } catch { setToast(rtl ? "تعذر حذف الخدمة." : "Could not delete the service."); return; }
     setServices((current) => current.filter((service) => service.id !== deleteId));
     setDeleteId(null);
     setToast(t("toastDeleted"));
   }
 
-  async function refreshFromApi() { try { const items = await servicesApi.list(); setServices(items.map((item) => ({ id: item.id, nameEn: item.name.en, nameAr: item.name.ar, descriptionEn: item.description.en, descriptionAr: item.description.ar, icon: item.icon, order: item.order, active: item.active }))); setFilter("all"); setQuery(""); setToast(t("toastRefreshed")); } catch { setToast(rtl ? "ØªØ¹Ø°Ø± ØªØ­Ù…ÙŠÙ„ Ø§Ù„Ø®Ø¯Ù…Ø§Øª Ù…Ù† Ø§Ù„Ø®Ø§Ø¯Ù…." : "Could not load services from the API."); } }
+  async function refreshFromApi() { try { const items = await servicesApi.list(); setServices(items.map((item) => ({ id: item.id, nameEn: item.name.en, nameAr: item.name.ar, descriptionEn: item.description.en, descriptionAr: item.description.ar, icon: item.icon, order: item.order, active: item.active }))); setFilter("all"); setQuery(""); setToast(t("toastRefreshed")); } catch { setToast(rtl ? "تعذر تحميل الخدمات من الخادم." : "Could not load services from the API."); } }
   const ServiceIcon = (icon: string) => iconComponents[icon as keyof typeof iconComponents] ?? Globe2;
 
   if (loading) return <PageLoading label={stateText("loadingContent")} />;
@@ -96,8 +96,8 @@ export function AdminServicesPage() {
 
     {modalOpen && <div className="admin-services-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setModalOpen(false); }}><section className="admin-services-modal" role="dialog" aria-modal="true" aria-labelledby="admin-service-modal-title"><header><h2 id="admin-service-modal-title">{t(editingId ? "editServiceModalTitle" : "addServiceModalTitle")}</h2><button type="button" aria-label={t("closeModal")} onClick={() => setModalOpen(false)}><X size={18} /></button></header><form onSubmit={saveService}>
       {formError && <div className="admin-services-form-error"><AlertCircle size={16} />{t("serviceFormError")}</div>}
-      <div className="admin-services-form-grid"><label>{t("serviceNameEn")} *<input dir="ltr" value={form.nameEn} onChange={(event) => setForm((current) => ({ ...current, nameEn: event.target.value }))} placeholder="e.g. Frontend Development" /></label><label>{t("serviceNameAr")} *<input dir="rtl" value={form.nameAr} onChange={(event) => setForm((current) => ({ ...current, nameAr: event.target.value }))} placeholder="Ù…Ø«Ø§Ù„: ØªØ·ÙˆÙŠØ± Ø§Ù„ÙˆØ§Ø¬Ù‡Ø§Øª Ø§Ù„Ø£Ù…Ø§Ù…ÙŠØ©" /></label></div>
-      <div className="admin-services-form-grid"><label>{t("serviceDescEn")} *<textarea dir="ltr" rows={3} value={form.descriptionEn} onChange={(event) => setForm((current) => ({ ...current, descriptionEn: event.target.value }))} placeholder="Describe the service..." /></label><label>{t("serviceDescAr")} *<textarea dir="rtl" rows={3} value={form.descriptionAr} onChange={(event) => setForm((current) => ({ ...current, descriptionAr: event.target.value }))} placeholder="Ø§ÙƒØªØ¨ ÙˆØµÙÙ‹Ø§ Ù…Ø®ØªØµØ±Ù‹Ø§ Ù„Ù„Ø®Ø¯Ù…Ø©..." /></label></div>
+      <div className="admin-services-form-grid"><label>{t("serviceNameEn")} *<input dir="ltr" value={form.nameEn} onChange={(event) => setForm((current) => ({ ...current, nameEn: event.target.value }))} placeholder="e.g. Frontend Development" /></label><label>{t("serviceNameAr")} *<input dir="rtl" value={form.nameAr} onChange={(event) => setForm((current) => ({ ...current, nameAr: event.target.value }))} placeholder="مثال: تطوير الواجهات الأمامية" /></label></div>
+      <div className="admin-services-form-grid"><label>{t("serviceDescEn")} *<textarea dir="ltr" rows={3} value={form.descriptionEn} onChange={(event) => setForm((current) => ({ ...current, descriptionEn: event.target.value }))} placeholder="Describe the service..." /></label><label>{t("serviceDescAr")} *<textarea dir="rtl" rows={3} value={form.descriptionAr} onChange={(event) => setForm((current) => ({ ...current, descriptionAr: event.target.value }))} placeholder="اكتب وصفًا مختصرًا للخدمة..." /></label></div>
       <div className="admin-services-icon-row"><div className="admin-services-icon-picker"><label>{t("serviceIcon")}</label><div><span className="admin-services-icon-preview">{(() => { const Icon = ServiceIcon(form.icon); return <Icon size={21} />; })()}</span><input dir="ltr" value={form.icon} aria-label={t("serviceIcon")} onChange={(event) => setForm((current) => ({ ...current, icon: event.target.value }))} />{iconNames.map((icon) => { const Icon = ServiceIcon(icon); return <button type="button" key={icon} title={icon} aria-label={`${t("chooseIcon")} ${icon}`} onClick={() => setForm((current) => ({ ...current, icon }))}><Icon size={16} /></button>; })}</div></div><label className="admin-services-order-field">{t("displayOrder")}<input type="number" min="1" value={form.order} onChange={(event) => setForm((current) => ({ ...current, order: Number(event.target.value) }))} /></label></div>
       <label className="admin-services-active-toggle"><span>{t("visibilityToggleLabel")}</span><input type="checkbox" checked={form.active} onChange={(event) => setForm((current) => ({ ...current, active: event.target.checked }))} /></label>
       <footer><button className="admin-services-cancel" type="button" onClick={() => setModalOpen(false)}>{t("cancelBtn")}</button><button className="admin-services-submit" type="submit"><Check size={16} />{t("saveServiceBtn")}</button></footer>

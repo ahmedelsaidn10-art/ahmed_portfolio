@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { NextIntlClientProvider } from "next-intl";
 import ar from "@/i18n/ar.json";
 import en from "@/i18n/en.json";
@@ -12,6 +12,7 @@ type Preferences = {
   theme: Theme;
   toggleLocale: () => void;
   toggleTheme: () => void;
+  applyDefaultTheme: (theme: Theme) => void;
 };
 
 const PreferencesContext = createContext<Preferences | null>(null);
@@ -28,9 +29,10 @@ export function useUiPreferences() {
   return value;
 }
 
-export function UiPreferencesProvider({ children, initialLocale, initialTheme }: { children: ReactNode; initialLocale: Locale; initialTheme: Theme }) {
+export function UiPreferencesProvider({ children, initialLocale, initialTheme, hasSavedTheme }: { children: ReactNode; initialLocale: Locale; initialTheme: Theme; hasSavedTheme: boolean }) {
   const [locale, setLocale] = useState<Locale>(initialLocale);
   const [theme, setTheme] = useState<Theme>(initialTheme);
+  const themeIsExplicit = useRef(hasSavedTheme);
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -47,8 +49,15 @@ export function UiPreferencesProvider({ children, initialLocale, initialTheme }:
     const next = theme === "dark" ? "light" : "dark";
     persistPreference("portfolio-theme", next);
     setTheme(next);
+    themeIsExplicit.current = true;
   }, [theme]);
-  const value = useMemo(() => ({ locale, theme, toggleLocale, toggleTheme }), [locale, theme, toggleLocale, toggleTheme]);
+  const applyDefaultTheme = useCallback((defaultTheme: Theme) => {
+    if (themeIsExplicit.current) return;
+    persistPreference("portfolio-theme", defaultTheme);
+    setTheme(defaultTheme);
+    themeIsExplicit.current = true;
+  }, []);
+  const value = useMemo(() => ({ locale, theme, toggleLocale, toggleTheme, applyDefaultTheme }), [locale, theme, toggleLocale, toggleTheme, applyDefaultTheme]);
 
   return (
     <PreferencesContext.Provider value={value}>

@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useUiPreferences } from "@/providers/ui-preferences-provider";
 import { portfolioProfile } from "@/features/portfolio/portfolio-data";
 import { aboutApi } from "@/features/about/services/about-api";
-import { AlertCircle, BadgeCheck, Check, Eye, Github, Globe2, Linkedin, Mail, MapPin, Plus, RotateCcw, Save, Share2, SlidersHorizontal, X } from "lucide-react";
+import { AlertCircle, BadgeCheck, Check, Eye, Github, Globe2, Linkedin, LoaderCircle, Mail, MapPin, Plus, RotateCcw, Save, Share2, SlidersHorizontal, X } from "lucide-react";
 import { PageLoadError, PageLoading } from "@/components/shared/data-state";
 
 type ExtraLink = { id: number; label: string; url: string };
@@ -33,35 +33,39 @@ export function AdminAboutPage() {
   const [extraLinks, setExtraLinks] = useState<ExtraLink[]>([]);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [saved, setSaved] = useState(false);
-  const [error, setError] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [saveError, setSaveError] = useState(false);
   const [nextId, setNextId] = useState(1);
   const [loading, setLoading] = useState(true);
   const [loadAttempt, setLoadAttempt] = useState(0);
   const stateText = useTranslations("asyncState");
 
-  useEffect(() => { let active = true; aboutApi.get().then((profile) => { if (!active) return; setFields({ nameEn: profile.name.en, nameAr: profile.name.ar, titleEn: profile.title.en, titleAr: profile.title.ar, location: profile.location, mainEn: profile.mainIntroduction.en, mainAr: profile.mainIntroduction.ar, additionalEn: profile.additionalIntroduction.en, additionalAr: profile.additionalIntroduction.ar, github: profile.socialLinks.find((link) => link.label.toLowerCase() === "github")?.url ?? "", linkedin: profile.socialLinks.find((link) => link.label.toLowerCase() === "linkedin")?.url ?? "", email: profile.socialLinks.find((link) => link.label.toLowerCase() === "email")?.url.replace(/^mailto:/, "") ?? "", visible: profile.visible, order: String(profile.order) }); const extras = profile.socialLinks.filter((link) => !["github", "linkedin", "email"].includes(link.label.toLowerCase())).map((link, index) => ({ id: index + 1, label: link.label, url: link.url })); setExtraLinks(extras); setNextId(extras.length + 1); }).catch(() => { if (active) setError(true); }).finally(() => { if (active) setLoading(false); }); return () => { active = false; }; }, [loadAttempt]);
+  useEffect(() => { let active = true; aboutApi.get().then((profile) => { if (!active) return; setFields({ nameEn: profile.name.en, nameAr: profile.name.ar, titleEn: profile.title.en, titleAr: profile.title.ar, location: profile.location, mainEn: profile.mainIntroduction.en, mainAr: profile.mainIntroduction.ar, additionalEn: profile.additionalIntroduction.en, additionalAr: profile.additionalIntroduction.ar, github: profile.socialLinks.find((link) => link.label.toLowerCase() === "github")?.url ?? "", linkedin: profile.socialLinks.find((link) => link.label.toLowerCase() === "linkedin")?.url ?? "", email: profile.socialLinks.find((link) => link.label.toLowerCase() === "email")?.url.replace(/^mailto:/, "") ?? "", visible: profile.visible, order: String(profile.order) }); const extras = profile.socialLinks.filter((link) => !["github", "linkedin", "email"].includes(link.label.toLowerCase())).map((link, index) => ({ id: index + 1, label: link.label, url: link.url })); setExtraLinks(extras); setNextId(extras.length + 1); }).catch(() => { if (active) setLoadError(true); }).finally(() => { if (active) setLoading(false); }); return () => { active = false; }; }, [loadAttempt]);
 
   const update = (key: keyof typeof fields, value: string | boolean) => {
     setFields((current) => ({ ...current, [key]: value }));
     setSaved(false);
-    setError(false);
+    setSaveError(false);
   };
 
   const handleSave = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (saving) return;
     if (!fields.nameEn.trim() || !fields.nameAr.trim() || !fields.titleEn.trim() || !fields.titleAr.trim() || !fields.location.trim() || !fields.mainEn.trim() || !fields.mainAr.trim()) {
-      setError(true);
+      setSaveError(true);
       setSaved(false);
       return;
     }
-    try { await aboutApi.save({ name: { en: fields.nameEn, ar: fields.nameAr }, title: { en: fields.titleEn, ar: fields.titleAr }, location: fields.location, mainIntroduction: { en: fields.mainEn, ar: fields.mainAr }, additionalIntroduction: { en: fields.additionalEn, ar: fields.additionalAr }, socialLinks: [{ label: "GitHub", url: fields.github }, { label: "LinkedIn", url: fields.linkedin }, { label: "Email", url: `mailto:${fields.email}` }, ...extraLinks.map((link) => ({ label: link.label, url: link.url }))].filter((link) => link.url.trim()), visible: fields.visible, order: Number(fields.order) }); setSaved(true); setError(false); } catch { setSaved(false); setError(true); }
+    setSaving(true);
+    try { await aboutApi.save({ name: { en: fields.nameEn, ar: fields.nameAr }, title: { en: fields.titleEn, ar: fields.titleAr }, location: fields.location, mainIntroduction: { en: fields.mainEn, ar: fields.mainAr }, additionalIntroduction: { en: fields.additionalEn, ar: fields.additionalAr }, socialLinks: [{ label: "GitHub", url: fields.github }, { label: "LinkedIn", url: fields.linkedin }, { label: "Email", url: `mailto:${fields.email}` }, ...extraLinks.map((link) => ({ label: link.label, url: link.url }))].filter((link) => link.url.trim()), visible: fields.visible, order: Number(fields.order) }); setSaved(true); setSaveError(false); } catch { setSaved(false); setSaveError(true); } finally { setSaving(false); }
   };
 
   const reset = () => {
     setFields({ nameEn: "", nameAr: "", titleEn: "", titleAr: "", location: "", mainEn: "", mainAr: "", additionalEn: "", additionalAr: "", github: "", linkedin: "", email: "", visible: true, order: "1" });
     setExtraLinks([]);
     setSaved(false);
-    setError(false);
+    setSaveError(false);
   };
 
   const addLink = () => {
@@ -82,10 +86,10 @@ export function AdminAboutPage() {
   };
 
   if (loading) return <PageLoading label={stateText("loadingContent")} />;
-  if (error) return <PageLoadError title={stateText("loadErrorTitle")} description={stateText("loadErrorDescription")} retryLabel={stateText("retry")} onRetry={() => { setLoading(true); setError(false); setLoadAttempt((value) => value + 1); }} />;
+  if (loadError) return <PageLoadError title={stateText("loadErrorTitle")} description={stateText("loadErrorDescription")} retryLabel={stateText("retry")} onRetry={() => { setLoading(true); setLoadError(false); setLoadAttempt((value) => value + 1); }} />;
   return <main className="admin-about-page" dir={rtl ? "rtl" : "ltr"}>
     {saved && <div className="about-admin-banner success" role="status"><Check size={19} /><span>{t("saved")}</span><button type="button" aria-label={t("dismiss")} onClick={() => setSaved(false)}><X size={17} /></button></div>}
-    {error && <div className="about-admin-banner error" role="alert"><AlertCircle size={19} /><span>{t("validation")}</span></div>}
+    {saveError && <div className="about-admin-banner error" role="alert"><AlertCircle size={19} /><span>{t("validation")}</span></div>}
 
     <form className="about-admin-grid" onSubmit={handleSave}>
       <div className="about-admin-main-column">
@@ -93,9 +97,9 @@ export function AdminAboutPage() {
           <div className="about-admin-card-heading"><h2>{t("personalInfo")}</h2><BadgeCheck size={20} /></div>
           <div className="about-admin-fields-grid">
             {textField("nameEn", t("nameEn"), { required: true, dir: "ltr", placeholder: "Your name" })}
-            {textField("nameAr", t("nameAr"), { required: true, dir: "rtl", placeholder: "Ø£Ø¯Ø®Ù„ Ø§Ù„Ø§Ø³Ù… Ø¨Ø§Ù„Ø¹Ø±Ø¨ÙŠØ©" })}
+            {textField("nameAr", t("nameAr"), { required: true, dir: "rtl", placeholder: "أدخل الاسم بالعربية" })}
             {textField("titleEn", t("titleEn"), { required: true, dir: "ltr", placeholder: "Full-Stack Web Developer" })}
-            {textField("titleAr", t("titleAr"), { required: true, dir: "rtl", placeholder: "Ø§Ù„Ù…Ø³Ù…Ù‰ Ø§Ù„Ù…Ù‡Ù†ÙŠ Ø¨Ø§Ù„Ø¹Ø±Ø¨ÙŠØ©" })}
+            {textField("titleAr", t("titleAr"), { required: true, dir: "rtl", placeholder: "المسمى المهني بالعربية" })}
           </div>
           <div className="about-admin-location">{textField("location", t("location"), { required: true, icon: MapPin, placeholder: "City, Country" })}</div>
         </section>
@@ -136,7 +140,7 @@ export function AdminAboutPage() {
 
       <div className="about-admin-actions">
         <div><button className="about-admin-secondary" type="button" onClick={reset}><RotateCcw size={16} />{t("reset")}</button><button className="about-admin-secondary" type="button" onClick={() => setPreviewOpen(true)}><Eye size={16} />{t("previewSection")}</button></div>
-        <button className="about-admin-save" type="submit"><Save size={17} />{t("save")}</button>
+        <button className="about-admin-save" type="submit" disabled={saving}>{saving ? <LoaderCircle size={17} className="is-spinning" /> : <Save size={17} />}{saving ? t("saving") : t("save")}</button>
       </div>
     </form>
 

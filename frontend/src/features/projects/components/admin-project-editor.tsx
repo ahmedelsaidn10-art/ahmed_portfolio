@@ -39,6 +39,7 @@ export function AdminProjectEditor({ projectId }: { projectId?: string }) {
   const [dirty, setDirty] = useState(false);
   const [unsavedOpen, setUnsavedOpen] = useState(false);
   const [coverError, setCoverError] = useState("");
+  const [uploadsInProgress, setUploadsInProgress] = useState(0);
   const [isSaving, setIsSaving] = useState(false);
   const [isLoadingProject, setIsLoadingProject] = useState(mode === "edit");
   const [loadError, setLoadError] = useState(false);
@@ -83,25 +84,54 @@ export function AdminProjectEditor({ projectId }: { projectId?: string }) {
   }
 
   async function selectCover(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
+    const input = event.currentTarget;
+    const file = input.files?.[0];
     if (!file) return;
+    input.value = "";
     if (file.size > 5 * 1024 * 1024) { setCoverError(t("imageTooLarge")); return; }
     setCoverError("");
     const localUrl = URL.createObjectURL(file);
     update("cover", localUrl);
+    setUploadsInProgress((count) => count + 1);
     try { const dataUri = await readFile(file); const uploaded = await apiRequest<{ data: { url: string } }>("admin/uploads", { method: "POST", body: JSON.stringify({ dataUri, purpose: "project-cover" }) }); update("cover", uploaded.data.url); }
     catch { setCoverError(locale === "ar" ? "تعذر رفع الصورة. تأكد من إعداد خدمة الصور." : "Could not upload the image. Check the image service configuration."); }
+    finally { setUploadsInProgress((count) => Math.max(0, count - 1)); }
   }
 
   async function addGalleryImages(event: ChangeEvent<HTMLInputElement>) {
-    const files = Array.from(event.target.files ?? []).filter((file) => file.size <= 5 * 1024 * 1024);
-    if (files.length) { const previews = files.map((file) => ({ id: Date.now() + Math.random(), src: URL.createObjectURL(file), name: file.name })); update("gallery", [...form.gallery, ...previews]); try { const uploadedImages = await Promise.all(files.map(async (file, index) => { const dataUri = await readFile(file); const uploaded = await apiRequest<{ data: { url: string } }>("admin/uploads", { method: "POST", body: JSON.stringify({ dataUri, purpose: "project-gallery" }) }); return { ...previews[index], src: uploaded.data.url }; })); setForm((current) => ({ ...current, gallery: [...current.gallery.filter((image) => !previews.some((preview) => preview.id === image.id)), ...uploadedImages] })); setDirty(true); } catch { setCoverError(locale === "ar" ? "تعذر رفع بعض الصور. تأكد من إعداد خدمة الصور." : "Could not upload the gallery images. Check the image service configuration."); } }
-    event.target.value = "";
+    const input = event.currentTarget;
+    const selectedFiles = Array.from(input.files ?? []);
+    input.value = "";
+    const files = selectedFiles.filter((file) => file.size <= 5 * 1024 * 1024);
+    if (files.length !== selectedFiles.length) setCoverError(t("imageTooLarge"));
+    if (!files.length) return;
+
+    const previews = files.map((file) => ({ id: Date.now() + Math.random(), src: URL.createObjectURL(file), name: file.name }));
+    update("gallery", [...form.gallery, ...previews]);
+    setUploadsInProgress((count) => count + 1);
+    try {
+      const uploadedImages = await Promise.all(files.map(async (file, index) => {
+        const dataUri = await readFile(file);
+        const uploaded = await apiRequest<{ data: { url: string } }>("admin/uploads", { method: "POST", body: JSON.stringify({ dataUri, purpose: "project-gallery" }) });
+        return { ...previews[index], src: uploaded.data.url };
+      }));
+      setForm((current) => ({ ...current, gallery: [...current.gallery.filter((image) => !previews.some((preview) => preview.id === image.id)), ...uploadedImages] }));
+      setDirty(true);
+    } catch {
+      setCoverError(locale === "ar" ? "تعذر رفع بعض الصور. تأكد من إعداد خدمة الصور." : "Could not upload the gallery images. Check the image service configuration.");
+    } finally {
+      setUploadsInProgress((count) => Math.max(0, count - 1));
+    }
   }
 
-  async function save(kind: "draft" | "primary") {
+  async function save(kind: "draft" | "publish" | "primary") {
     if (isSaving) return;
-    const status = kind === "draft" ? "draft" : form.status.toLowerCase() as "draft" | "published";
+    if (uploadsInProgress > 0) { setToast(t("waitForUploads")); return; }
+    if (!form.nameEn.trim() || !form.shortEn.trim()) {
+      setToast(t("requiredFieldsError"));
+      return;
+    }
+    const status = kind === "draft" ? "draft" : kind === "publish" ? "published" : form.status.toLowerCase() as "draft" | "published";
     setIsSaving(true);
     const payload = { slug: form.nameEn.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || `project-${Date.now()}`, name: { en: form.nameEn, ar: form.nameAr }, category: form.category, shortDescription: { en: form.shortEn, ar: form.shortAr }, overview: { en: form.overviewEn, ar: form.overviewAr }, features: { en: form.featuresEn.filter(Boolean), ar: form.featuresAr.filter(Boolean) }, roleDescription: { en: form.roleEn, ar: form.roleAr }, coverUrl: form.cover || null, gallery: form.gallery.map((image, order) => ({ url: image.src, alt: { en: image.name, ar: "" }, order })), technologies: form.technologies, liveUrl: form.liveUrl || null, repositoryUrl: form.repoUrl || null, status, featured: form.featured, visible: form.visible, order: form.order };
     try { await (mode === "edit" ? projectsApi.update(projectId!, payload) : projectsApi.create(payload)); setDirty(false); router.replace("/admin/projects"); }
@@ -111,7 +141,7 @@ export function AdminProjectEditor({ projectId }: { projectId?: string }) {
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    save("primary");
+    save(mode === "add" ? "publish" : "primary");
   }
 
   if (isLoadingProject) return <PageLoading label={stateText("loadingProjects")} />;
@@ -135,12 +165,12 @@ export function AdminProjectEditor({ projectId }: { projectId?: string }) {
           <section className="admin-editor-card">
             <div className="admin-editor-card-heading"><h2>{t("basicInfoTitle")}</h2></div>
             <div className="admin-editor-two-column">
-              <label className="admin-editor-field">{t("nameEnLabel")}<input required value={form.nameEn} onChange={(event) => update("nameEn", event.target.value)} placeholder="e.g. Project name" /></label>
+              <label className="admin-editor-field">{t("nameEnLabel")}<input value={form.nameEn} onChange={(event) => update("nameEn", event.target.value)} placeholder="e.g. Project name" /></label>
               <label className="admin-editor-field" dir="rtl">{t("nameArLabel")}<input value={form.nameAr} onChange={(event) => update("nameAr", event.target.value)} placeholder={t("nameArPlaceholder")} /></label>
             </div>
             <label className="admin-editor-field">{t("categoryLabel")}<select value={form.category} onChange={(event) => update("category", event.target.value)}><option>Full-Stack</option><option>Frontend</option><option>Backend</option></select></label>
             <div className="admin-editor-two-column">
-              <label className="admin-editor-field">{t("shortDescEnLabel")}<textarea required rows={3} value={form.shortEn} onChange={(event) => update("shortEn", event.target.value)} placeholder={t("shortDescEnPlaceholder")} /></label>
+              <label className="admin-editor-field">{t("shortDescEnLabel")}<textarea rows={3} value={form.shortEn} onChange={(event) => update("shortEn", event.target.value)} placeholder={t("shortDescEnPlaceholder")} /></label>
               <label className="admin-editor-field" dir="rtl">{t("shortDescArLabel")}<textarea rows={3} value={form.shortAr} onChange={(event) => update("shortAr", event.target.value)} placeholder={t("shortDescArPlaceholder")} /></label>
             </div>
           </section>
@@ -168,6 +198,7 @@ export function AdminProjectEditor({ projectId }: { projectId?: string }) {
               <span className="admin-editor-field-label">{t("coverImageLabel")}</span>
               <label className="admin-cover-dropzone"><CloudUpload size={28} /><strong>{t("dropCoverText")}</strong><span>{t("uploadHint")}</span><input type="file" accept="image/png,image/jpeg,image/webp" onChange={selectCover} /></label>
               {coverError && <p className="admin-editor-image-error">{coverError}</p>}
+              {uploadsInProgress > 0 && <p className="admin-editor-image-status" role="status">{t("uploadingImages")}</p>}
               {form.cover && <div className="admin-cover-preview"><Image src={form.cover} alt={t("coverImagePreview")} width={640} height={360} unoptimized={form.cover.startsWith("blob:") || form.cover.startsWith("data:")} /><div><span>{mode === "edit" ? t("currentCover") : t("selectedCover")}</span><button type="button" onClick={() => update("cover", "")}>{t("removeImage")}</button></div></div>}
             </div>
             <div className="admin-editor-field-group">
@@ -195,7 +226,7 @@ export function AdminProjectEditor({ projectId }: { projectId?: string }) {
 
           <section className="admin-editor-card">
             <div className="admin-editor-card-heading"><h2>{t("pubTitle")}</h2></div>
-            <label className="admin-editor-field">{t("statusLabel")}<select value={form.status} onChange={(event) => update("status", event.target.value as ProjectFormData["status"])}><option value="Draft">{t("statusDraft")}</option><option value="Published">{t("statusPublished")}</option></select></label>
+            {mode === "edit" && <label className="admin-editor-field">{t("statusLabel")}<select value={form.status} onChange={(event) => update("status", event.target.value as ProjectFormData["status"])}><option value="Draft">{t("statusDraft")}</option><option value="Published">{t("statusPublished")}</option></select></label>}
             <label className="admin-editor-toggle"><span>{t("featuredLabel")}</span><input type="checkbox" checked={form.featured} onChange={(event) => update("featured", event.target.checked)} /></label>
             <label className="admin-editor-toggle"><span>{t("visibilityLabel")}</span><input type="checkbox" checked={form.visible} onChange={(event) => update("visible", event.target.checked)} /></label>
             <label className="admin-editor-field">{t("orderLabel")}<input type="number" min={1} value={form.order} onChange={(event) => update("order", Number(event.target.value))} /></label>
@@ -212,7 +243,7 @@ export function AdminProjectEditor({ projectId }: { projectId?: string }) {
 
         <footer className="admin-editor-actions">
           <button className="admin-editor-cancel" type="button" onClick={requestCancel}>{t("cancel")}</button>
-          <div><button className="admin-editor-save-draft" type="button" disabled={isSaving} onClick={() => save("draft")}>{isSaving ? <LoaderCircle size={15} className="is-spinning" /> : <Save size={15} />}{isSaving ? stateText("loading") : t("saveDraftBtn")}</button><button className="admin-editor-publish" type="submit" disabled={isSaving}>{isSaving ? <LoaderCircle size={16} className="is-spinning" /> : <Check size={16} />}{isSaving ? stateText("loading") : mode === "edit" ? t("updateProjectBtn") : form.status === "Draft" ? t("saveDraftBtn") : t("publishProjectBtn")}</button></div>
+          <div><button className="admin-editor-save-draft" type="button" disabled={isSaving || uploadsInProgress > 0} onClick={() => save("draft")}>{isSaving ? <LoaderCircle size={15} className="is-spinning" /> : <Save size={15} />}{isSaving ? stateText("loading") : t("saveDraftBtn")}</button><button className="admin-editor-publish" type="submit" disabled={isSaving || uploadsInProgress > 0}>{isSaving ? <LoaderCircle size={16} className="is-spinning" /> : <Check size={16} />}{isSaving ? stateText("loading") : mode === "edit" ? t("updateProjectBtn") : t("publishProjectBtn")}</button></div>
         </footer>
       </form>
 

@@ -12,6 +12,18 @@ import {
   Monitor,
   BriefcaseBusiness,
   Wrench,
+  Workflow,
+  KeyRound,
+  GitBranch,
+  Container,
+  Send,
+  Layers3,
+  Triangle,
+  Braces,
+  PackageOpen,
+  Flame,
+  Boxes,
+  Globe2,
   Github,
   Linkedin,
 } from "lucide-react";
@@ -72,21 +84,38 @@ function TechIcon({ name, color }: { name: string; color: string }) {
     case "React": return <svg {...common} fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="12" cy="12" r="2.1" fill="currentColor" /><ellipse cx="12" cy="12" rx="9.5" ry="4" /><ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(60 12 12)" /><ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(120 12 12)" /></svg>;
     case "Next.js": return <svg {...common} fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="9" /><path d="M9 16V8l7 10M15 8v4" /></svg>;
     case "Tailwind": return <svg {...common} fill="currentColor"><path d="M12 6c-2.67 0-4.33 1.33-5 4 1-1.33 2.17-1.83 3.5-1.5.76.19 1.31.74 1.91 1.35.98 1 2.09 2.15 4.59 2.15 2.67 0 4.33-1.33 5-4-1 1.33-2.17 1.83-3.5 1.5-.76-.19-1.31-.74-1.91-1.35C15.61 7.15 14.5 6 12 6zm-5 6c-2.67 0-4.33 1.33-5 4 1-1.33 2.17-1.83 3.5-1.5.76.19 1.31.74 1.91 1.35.98 1 2.09 2.15 4.59 2.15 2.67 0 4.33-1.33 5-4-1 1.33-2.17 1.83-3.5 1.5-.76-.19-1.31-.74-1.91-1.35C10.61 13.15 9.5 12 7 12z" /></svg>;
+    case "Tailwind CSS": return <TechIcon name="Tailwind" color={color} />;
     case "Node.js": return <svg {...common} fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 2.5l8.5 4.9v9.2L12 21.5l-8.5-4.9V7.4L12 2.5zM9.5 15V9l5 6V9" /></svg>;
     case "Express.js": return <span className="tech-express-mark" aria-hidden="true">ex</span>;
     case "PostgreSQL": return <svg {...common} fill="none" stroke="currentColor" strokeWidth="1.8"><ellipse cx="12" cy="6" rx="7" ry="3" /><path d="M5 6v12c0 1.66 3.13 3 7 3s7-1.34 7-3V6M5 12c0 1.66 3.13 3 7 3s7-1.34 7-3" /></svg>;
     case "MongoDB": return <svg {...common} fill="currentColor"><path d="M12 2.5s-5.5 5.6-5.5 10.7c0 3.7 2.4 6.2 4.8 6.8v2.5h1.4v-2.5c2.4-.6 4.8-3.1 4.8-6.8C17.5 8.1 12 2.5 12 2.5z" /></svg>;
+    case "REST APIs": return <Workflow className="tech-mark-svg" style={{ color }} aria-hidden="true" />;
+    case "JWT": return <KeyRound className="tech-mark-svg" style={{ color }} aria-hidden="true" />;
+    case "Prisma": return <Layers3 className="tech-mark-svg" style={{ color }} aria-hidden="true" />;
+    case "Mongoose": return <Database className="tech-mark-svg" style={{ color }} aria-hidden="true" />;
+    case "Git": return <GitBranch className="tech-mark-svg" style={{ color }} aria-hidden="true" />;
+    case "Docker": return <Container className="tech-mark-svg" style={{ color }} aria-hidden="true" />;
+    case "Postman": return <Send className="tech-mark-svg" style={{ color }} aria-hidden="true" />;
+    case "VS Code":
+    case "Visual Studio Code": return <Braces className="tech-mark-svg" style={{ color }} aria-hidden="true" />;
+    case "Vercel": return <Triangle className="tech-mark-svg" style={{ color }} aria-hidden="true" />;
+    case "Express": return <Code2 className="tech-mark-svg" style={{ color }} aria-hidden="true" />;
+    case "GitHub": return <Github className="tech-mark-svg" style={{ color }} aria-hidden="true" />;
+    case "npm":
+    case "NPM": return <PackageOpen className="tech-mark-svg" style={{ color }} aria-hidden="true" />;
+    case "Firebase": return <Flame className="tech-mark-svg" style={{ color }} aria-hidden="true" />;
+    case "Redis": return <Boxes className="tech-mark-svg" style={{ color }} aria-hidden="true" />;
     default: return <svg {...common} fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 3L4 18l8 3 8-3L12 3zM12 3v18" /></svg>;
   }
 }
 
 export default function HomePage() {
   const t = useTranslations("home");
-  const { locale } = useUiPreferences();
+  const { locale, applyDefaultTheme } = useUiPreferences();
   const [projects, setProjects] = useState<typeof portfolioProjects>([]);
   const [profile, setProfile] = useState(portfolioProfile);
   const [skills, setSkills] = useState(portfolioSkills.map((skill) => ({ name: skill.name, group: skill.group })));
-  const [services, setServices] = useState(portfolioServices.map((service) => ({ title: service.title, description: service.description })));
+  const [services, setServices] = useState(portfolioServices.map((service) => ({ title: service.title, description: service.description, icon: "web" })));
   const [experience, setExperience] = useState(portfolioExperience.map((item) => ({ title: item.title, organization: item.organization, description: item.description, type: item.type })));
   const stateText = useTranslations("asyncState");
   const [isLoading, setIsLoading] = useState(true);
@@ -97,6 +126,7 @@ export default function HomePage() {
     publicPortfolioApi.get()
       .then((data) => {
         if (!active) return;
+        applyDefaultTheme(data.settings.appearance?.defaultTheme === "light" ? "light" : "dark");
         setProjects(data.projects.map((project) => ({
           slug: project.slug, title: project.name.en, shortTitle: project.name.en,
           summary: project.shortDescription.en, description: project.shortDescription.en,
@@ -110,19 +140,21 @@ export default function HomePage() {
           setProfile((current) => ({ ...current, name: data.profile!.name[locale] || data.profile!.name.en || data.settings.ownerName || "", role: data.profile!.title[locale] || data.profile!.title.en || data.settings.professionalTitle || "", introduction: data.profile!.mainIntroduction[locale] || data.profile!.mainIntroduction.en || "", about: data.profile!.additionalIntroduction[locale] || data.profile!.additionalIntroduction.en || "", email: links.find((link) => link.label.toLowerCase() === "email")?.url.replace(/^mailto:/, "") || "", github: links.find((link) => link.label.toLowerCase() === "github")?.url || "", linkedin: links.find((link) => link.label.toLowerCase() === "linkedin")?.url || "" }));
         }
         setSkills(data.skills.map((skill) => ({ name: skill.name[locale] || skill.name.en, group: skill.category })));
-        setServices(data.services.map((service) => ({ title: service.name[locale] || service.name.en, description: service.description[locale] || service.description.en })));
+        setServices(data.services.map((service) => ({ title: service.name[locale] || service.name.en, description: service.description[locale] || service.description.en, icon: service.icon })));
         setExperience(data.experience.map((item) => ({ title: item.title[locale] || item.title.en, organization: item.organization[locale] || item.organization.en, description: item.description[locale] || item.description.en, type: item.type })));
       })
       .catch(() => { if (active) setLoadError(true); })
       .finally(() => { if (active) setIsLoading(false); });
     return () => { active = false; };
-  }, [locale, reloadKey]);
+  }, [applyDefaultTheme, locale, reloadKey]);
   function retryLoading() { setIsLoading(true); setLoadError(false); setReloadKey((key) => key + 1); }
   if (isLoading) return <PageLoading label={stateText("loadingContent")} />;
   if (loadError) return <PageLoadError title={stateText("loadErrorTitle")} description={stateText("loadErrorDescription")} retryLabel={stateText("retry")} onRetry={retryLoading} />;
   const skillGroups = [...new Set(skills.map((skill) => skill.group))];
+  const skillGroupLabel = (group: string) => group === "Frontend Development" ? t("skillFrontend") : group === "Backend Development" ? t("skillBackend") : group === "Databases & ORM" ? t("skillDatabases") : group === "Tools & Technologies" ? t("skillTools") : group;
+  const serviceIcons: Record<string, typeof Monitor> = { web: Monitor, code: Code2, api: Workflow, storage: Database, layers: Layers3, dns: Globe2 };
   const skillIcons = [Monitor, Code2, Database, Wrench];
-  const technologyColors: Record<string, string> = { HTML5: "#f97316", CSS3: "#22d3ee", JavaScript: "#facc15", TypeScript: "#6366f1", React: "#22d3ee", "Next.js": "currentColor", Tailwind: "#22d3ee", "Tailwind CSS": "#22d3ee", "Node.js": "#22c55e", "Express.js": "currentColor", PostgreSQL: "#6366f1", MongoDB: "#22c55e", Prisma: "#a5b4fc" };
+  const technologyColors: Record<string, string> = { HTML5: "#f97316", CSS3: "#0e7490", JavaScript: "#a16207", TypeScript: "#2563eb", React: "#0891b2", "Next.js": "currentColor", Tailwind: "#0891b2", "Tailwind CSS": "#0891b2", "Node.js": "#15803d", "Express.js": "currentColor", PostgreSQL: "#4338ca", MongoDB: "#15803d", Prisma: "#4f46e5", Git: "#ea580c", Docker: "#2563eb", Postman: "#ea580c", "VS Code": "#2563eb", Vercel: "currentColor", "REST APIs": "#4338ca", JWT: "#7c3aed", Mongoose: "#b91c1c", GitHub: "currentColor", npm: "#b91c1c" };
 
   return (
     <main>
@@ -161,19 +193,19 @@ export default function HomePage() {
 
       <section className="section section-border" id="skills">
         <div className="container skills-section">
-          <div className="skills-section-head"><div><h2>{t("skillsTitle")}</h2><p>{t("skillsDescription")}</p></div><Link className="button-secondary" href="#projects">{t("viewAllSkills")} <ArrowRight size={16} /></Link></div>
-          <div className="skill-grid-reference">{skillGroups.map((group, index) => { const Icon = skillIcons[index % skillIcons.length]; return <article className="skill-category-card" key={group}><div className="skill-category-title"><Icon size={22} /><h3>{group}</h3></div><div className="skill-chip-list">{skills.filter((skill) => skill.group === group).map((skill) => <span className="skill-chip" key={skill.name}>{skill.name}</span>)}</div></article>; })}</div>
+          <div className="skills-section-head"><div><h2>{t("skillsTitle")}</h2><p>{t("skillsDescription")}</p></div><Link className="button-secondary" href="#skills">{t("viewAllSkills")} <ArrowRight size={16} /></Link></div>
+          <div className="skill-grid-reference">{skillGroups.map((group, index) => { const Icon = skillIcons[index % skillIcons.length]; return <article className="skill-category-card" key={group}><div className="skill-category-title"><Icon size={22} /><h3>{skillGroupLabel(group)}</h3></div><div className="skill-chip-list">{skills.filter((skill) => skill.group === group).map((skill) => <span className="skill-chip" key={skill.name}>{skill.name}</span>)}</div></article>; })}</div>
         </div>
       </section>
 
       <section className="section section-border" id="services">
         <div className="container">
           <SectionHeading eyebrow={t("servicesEyebrow")} title={t("servicesTitle")} description={t("servicesDescription")} />
-          <div className="service-grid">{services.map((service) => <article className="content-card" key={service.title}>
-              <span className="feature-icon"><Monitor size={21} /></span>
+          <div className="service-grid">{services.map((service) => { const Icon = serviceIcons[service.icon] ?? Monitor; return <article className="content-card" key={service.title}>
+              <span className="feature-icon"><Icon size={21} /></span>
               <h3>{service.title}</h3>
               <p>{service.description}</p>
-            </article>)}</div>
+            </article>; })}</div>
         </div>
       </section>
 
@@ -189,7 +221,6 @@ export default function HomePage() {
         <div className="container">
           <SectionHeading eyebrow={t("experienceEyebrow")} title={t("experienceTitle")} description={t("experienceDescription")} />
           <div className="experience-layout">
-            <div className="experience-intro"><span className="eyebrow">{t("experienceEyebrow")}</span><h3>{t("experienceTitle")}</h3><p>{t("experienceDescription")}</p></div>
             <div className="experience-timeline">{experience.map((item) => <article className="experience-card" key={`${item.organization}-${item.title}`}><span className="timeline-dot" /><div><span className="experience-type"><GraduationCap size={14} /> {item.type}</span><h3>{item.organization}</h3><p className="experience-role"><BriefcaseBusiness size={14} /> {item.title}</p><p>{item.description}</p></div></article>)}</div>
           </div>
         </div>

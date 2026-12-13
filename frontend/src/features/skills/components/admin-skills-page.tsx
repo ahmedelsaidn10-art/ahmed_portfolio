@@ -31,7 +31,7 @@ export function AdminSkillsPage() {
   const [formError, setFormError] = useState(false);
   const [toast, setToast] = useState("");
 
-  useEffect(() => { let active = true; skillsApi.list().then((items) => { if (active) setSkills(items.map((item) => ({ id: item.id, nameEn: item.name.en, nameAr: item.name.ar, category: item.category as SkillCategory, order: item.order, icon: item.icon, descEn: item.description.en, descAr: item.description.ar, visible: item.visible }))); }).catch(() => { if (active) setToast(rtl ? "ØªØ¹Ø°Ø± ØªØ­Ù…ÙŠÙ„ Ø§Ù„Ù…Ù‡Ø§Ø±Ø§Øª Ù…Ù† Ø§Ù„Ø®Ø§Ø¯Ù…." : "Could not load skills from the API."); }).finally(() => { if (active) setLoading(false); }); return () => { active = false; }; }, [rtl]);
+  useEffect(() => { let active = true; skillsApi.list().then((items) => { if (active) setSkills(items.map((item) => ({ id: item.id, nameEn: item.name.en, nameAr: item.name.ar, category: item.category as SkillCategory, order: item.order, icon: item.icon, descEn: item.description.en, descAr: item.description.ar, visible: item.visible }))); }).catch(() => { if (active) setToast(rtl ? "تعذر تحميل المهارات من الخادم." : "Could not load skills from the API."); }).finally(() => { if (active) setLoading(false); }); return () => { active = false; }; }, [rtl]);
 
   const filteredSkills = useMemo(() => skills
     .slice()
@@ -58,7 +58,7 @@ export function AdminSkillsPage() {
     if (!form.nameEn.trim() || !form.nameAr.trim()) { setFormError(true); return; }
     const payload = { name: { en: form.nameEn, ar: form.nameAr }, category: form.category, description: { en: form.descEn, ar: form.descAr }, icon: form.icon, visible: form.visible, order: form.order };
     try { const result = editingId ? await skillsApi.update(editingId, payload) : await skillsApi.create(payload); const record = { id: result.id, nameEn: result.name.en, nameAr: result.name.ar, category: result.category as SkillCategory, order: result.order, icon: result.icon, descEn: result.description.en, descAr: result.description.ar, visible: result.visible }; if (editingId) setSkills((current) => current.map((skill) => skill.id === editingId ? record : skill)); else setSkills((current) => [...current, record]); }
-    catch { setToast(rtl ? "ØªØ¹Ø°Ø± Ø­ÙØ¸ Ø§Ù„Ù…Ù‡Ø§Ø±Ø©. Ø­Ø§ÙˆÙ„ Ù…Ø±Ø© Ø£Ø®Ø±Ù‰." : "Could not save the skill. Please try again."); return; }
+    catch { setToast(rtl ? "تعذر حفظ المهارة. حاول مرة أخرى." : "Could not save the skill. Please try again."); return; }
     setModalOpen(false);
     setToast(editingId ? t("toastUpdated") : t("toastSaved"));
     setFormError(false);
@@ -66,7 +66,7 @@ export function AdminSkillsPage() {
 
   async function confirmDelete() {
     if (!deleteId) return;
-    try { await skillsApi.remove(deleteId); } catch { setToast(rtl ? "ØªØ¹Ø°Ø± Ø­Ø°Ù Ø§Ù„Ù…Ù‡Ø§Ø±Ø©." : "Could not delete the skill."); return; }
+    try { await skillsApi.remove(deleteId); } catch { setToast(rtl ? "تعذر حذف المهارة." : "Could not delete the skill."); return; }
     setSkills((current) => current.filter((skill) => skill.id !== deleteId));
     setDeleteId(null);
     setToast(t("toastDeleted"));
@@ -74,14 +74,14 @@ export function AdminSkillsPage() {
 
   async function toggleVisibility(skill: Skill) {
     const updated = { ...skill, visible: !skill.visible };
-    try { await skillsApi.update(skill.id, { name: { en: skill.nameEn, ar: skill.nameAr }, category: skill.category, description: { en: skill.descEn, ar: skill.descAr }, icon: skill.icon, visible: updated.visible, order: skill.order }); } catch { setToast(rtl ? "ØªØ¹Ø°Ø± ØªØ­Ø¯ÙŠØ« Ø¸Ù‡ÙˆØ± Ø§Ù„Ù…Ù‡Ø§Ø±Ø©." : "Could not update skill visibility."); return; }
+    try { await skillsApi.update(skill.id, { name: { en: skill.nameEn, ar: skill.nameAr }, category: skill.category, description: { en: skill.descEn, ar: skill.descAr }, icon: skill.icon, visible: updated.visible, order: skill.order }); } catch { setToast(rtl ? "تعذر تحديث ظهور المهارة." : "Could not update skill visibility."); return; }
     setSkills((current) => current.map((item) => item.id === skill.id ? { ...item, visible: !item.visible } : item));
     setToast(skill.visible ? t("toastHidden") : t("toastShown"));
   }
 
   async function refreshFromApi() {
     try { const items = await skillsApi.list(); setSkills(items.map((item) => ({ id: item.id, nameEn: item.name.en, nameAr: item.name.ar, category: item.category as SkillCategory, order: item.order, icon: item.icon, descEn: item.description.en, descAr: item.description.ar, visible: item.visible }))); }
-    catch { setToast(rtl ? "ØªØ¹Ø°Ø± ØªØ­Ù…ÙŠÙ„ Ø§Ù„Ù…Ù‡Ø§Ø±Ø§Øª Ù…Ù† Ø§Ù„Ø®Ø§Ø¯Ù…." : "Could not load skills from the API."); return; }
+    catch { setToast(rtl ? "تعذر تحميل المهارات من الخادم." : "Could not load skills from the API."); return; }
     setFilter("all");
     setQuery("");
     setToast(t("toastRefreshed"));
@@ -116,7 +116,7 @@ export function AdminSkillsPage() {
 
     {modalOpen && <div className="admin-skills-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setModalOpen(false); }}><section className="admin-skills-modal" role="dialog" aria-modal="true" aria-labelledby="admin-skill-modal-title"><header><h2 id="admin-skill-modal-title">{t(editingId ? "editSkillModalTitle" : "addSkillModalTitle")}</h2><button type="button" aria-label={t("closeModal")} onClick={() => setModalOpen(false)}><X size={18} /></button></header><form onSubmit={saveSkill}>
       {formError && <div className="admin-skills-form-error"><AlertCircle size={16} />{t("skillFormError")}</div>}
-      <div className="admin-skills-form-grid"><label>{t("skillNameEn")} *<input dir="ltr" value={form.nameEn} onChange={(event) => setForm((current) => ({ ...current, nameEn: event.target.value }))} placeholder="e.g. TypeScript" /></label><label>{t("skillNameAr")} *<input dir="rtl" value={form.nameAr} onChange={(event) => setForm((current) => ({ ...current, nameAr: event.target.value }))} placeholder="Ù…Ø«Ø§Ù„: ØªØ§ÙŠØ¨ Ø³ÙƒØ±ÙŠØ¨Øª" /></label></div>
+      <div className="admin-skills-form-grid"><label>{t("skillNameEn")} *<input dir="ltr" value={form.nameEn} onChange={(event) => setForm((current) => ({ ...current, nameEn: event.target.value }))} placeholder="e.g. TypeScript" /></label><label>{t("skillNameAr")} *<input dir="rtl" value={form.nameAr} onChange={(event) => setForm((current) => ({ ...current, nameAr: event.target.value }))} placeholder="مثال: تايب سكريبت" /></label></div>
       <div className="admin-skills-form-grid"><label>{t("skillCategory")} *<select value={form.category} onChange={(event) => setForm((current) => ({ ...current, category: event.target.value as SkillCategory }))}>{categories.map((category, index) => <option key={category} value={category}>{t(["catFrontend", "catBackend", "catDatabase", "catTools"][index])}</option>)}</select></label><label>{t("displayOrder")}<input type="number" min="1" value={form.order} onChange={(event) => setForm((current) => ({ ...current, order: Number(event.target.value) }))} /></label></div>
       <div className="admin-skills-icon-picker"><label>{t("skillIcon")}</label><div><span className="admin-skills-icon-preview">{(() => { const Icon = SkillIcon(form.icon); return <Icon size={21} />; })()}</span><input dir="ltr" value={form.icon} onChange={(event) => setForm((current) => ({ ...current, icon: event.target.value }))} aria-label={t("skillIcon")} />{iconNames.map((icon) => { const Icon = SkillIcon(icon); return <button type="button" title={icon} aria-label={`${t("chooseIcon")} ${icon}`} onClick={() => setForm((current) => ({ ...current, icon }))} key={icon}><Icon size={16} /></button>; })}</div></div>
       <div className="admin-skills-form-grid"><label>{t("skillDescEn")}<textarea dir="ltr" rows={3} value={form.descEn} onChange={(event) => setForm((current) => ({ ...current, descEn: event.target.value }))} placeholder={t("optionalDescription")} /></label><label>{t("skillDescAr")}<textarea dir="rtl" rows={3} value={form.descAr} onChange={(event) => setForm((current) => ({ ...current, descAr: event.target.value }))} placeholder={t("optionalDescriptionAr")} /></label></div>

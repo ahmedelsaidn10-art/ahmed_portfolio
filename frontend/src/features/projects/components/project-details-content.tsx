@@ -90,10 +90,6 @@ export function ProjectDetailsContent({ slug }: { slug: string }) {
             <div className="detail-information-row"><span>{t("projectType")}</span><strong>{project.category}</strong></div>
             <div className="detail-information-row"><span>{t("technologies")}</span><strong>{projectTechnologies.join(", ")}</strong></div>
             <div className="detail-information-row"><span>{t("status")}</span><strong className="detail-status"><i />{project.status}</strong></div>
-            <div className="detail-information-links">
-              {project.liveUrl && <a href={project.liveUrl} target="_blank" rel="noreferrer">{t("liveDemo")} <ExternalLink size={14} /></a>}
-              {project.repositoryUrl && <a href={project.repositoryUrl} target="_blank" rel="noreferrer">{t("repository")} <Github size={15} /></a>}
-            </div>
           </aside>
         </div>
       </section>
