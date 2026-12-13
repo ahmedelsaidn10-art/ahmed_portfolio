@@ -91,9 +91,13 @@ function TechIcon({ name, color }: { name: string; color: string }) {
     case "MongoDB": return <svg {...common} fill="currentColor"><path d="M12 2.5s-5.5 5.6-5.5 10.7c0 3.7 2.4 6.2 4.8 6.8v2.5h1.4v-2.5c2.4-.6 4.8-3.1 4.8-6.8C17.5 8.1 12 2.5 12 2.5z" /></svg>;
     case "REST APIs": return <Workflow className="tech-mark-svg" style={{ color }} aria-hidden="true" />;
     case "JWT": return <KeyRound className="tech-mark-svg" style={{ color }} aria-hidden="true" />;
-    case "Prisma": return <Layers3 className="tech-mark-svg" style={{ color }} aria-hidden="true" />;
+    case "Prisma":
+    case "Prisma ORM": return <Layers3 className="tech-mark-svg" style={{ color }} aria-hidden="true" />;
     case "Mongoose": return <Database className="tech-mark-svg" style={{ color }} aria-hidden="true" />;
-    case "Git": return <GitBranch className="tech-mark-svg" style={{ color }} aria-hidden="true" />;
+    case "Git":
+    case "Git & GitHub": return <GitBranch className="tech-mark-svg" style={{ color }} aria-hidden="true" />;
+    case "SQL Modeling": return <Database className="tech-mark-svg" style={{ color }} aria-hidden="true" />;
+    case "Server Actions": return <Workflow className="tech-mark-svg" style={{ color }} aria-hidden="true" />;
     case "Docker": return <Container className="tech-mark-svg" style={{ color }} aria-hidden="true" />;
     case "Postman": return <Send className="tech-mark-svg" style={{ color }} aria-hidden="true" />;
     case "VS Code":
