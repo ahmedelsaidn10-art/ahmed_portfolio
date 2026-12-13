@@ -133,7 +133,7 @@ export function AdminAboutPage() {
         <section className="about-admin-card compact">
           <div className="about-admin-card-heading cyan"><h2>{t("displaySettings")}</h2><SlidersHorizontal size={19} /></div>
           <label className="about-admin-toggle-row"><span><b>{t("showAbout")}</b><small>{t("visiblePublic")}</small></span><input type="checkbox" checked={fields.visible} onChange={(e) => update("visible", e.target.checked)} /></label>
-          <label className="about-admin-field"><span>{t("displayOrder")}</span><input type="number" min="1" value={fields.order} onChange={(e) => update("order", e.target.value)} /></label>
+          <label className="about-admin-field"><span>{t("displayOrder")}</span><input type="number" min="0" value={fields.order} onChange={(e) => update("order", e.target.value)} /></label>
           <button className="about-admin-secondary full" type="button" onClick={() => setPreviewOpen(true)}><Eye size={17} />{t("livePreview")}</button>
         </section>
       </aside>
