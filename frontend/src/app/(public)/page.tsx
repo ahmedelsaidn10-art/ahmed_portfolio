@@ -91,6 +91,7 @@ function TechIcon({ name, color }: { name: string; color: string }) {
     case "MongoDB": return <svg {...common} fill="currentColor"><path d="M12 2.5s-5.5 5.6-5.5 10.7c0 3.7 2.4 6.2 4.8 6.8v2.5h1.4v-2.5c2.4-.6 4.8-3.1 4.8-6.8C17.5 8.1 12 2.5 12 2.5z" /></svg>;
     case "REST APIs": return <Workflow className="tech-mark-svg" style={{ color }} aria-hidden="true" />;
     case "JWT": return <KeyRound className="tech-mark-svg" style={{ color }} aria-hidden="true" />;
+    case "JWT Auth": return <KeyRound className="tech-mark-svg" style={{ color }} aria-hidden="true" />;
     case "Prisma":
     case "Prisma ORM": return <Layers3 className="tech-mark-svg" style={{ color }} aria-hidden="true" />;
     case "Mongoose": return <Database className="tech-mark-svg" style={{ color }} aria-hidden="true" />;
@@ -118,7 +119,7 @@ export default function HomePage() {
   const { locale, applyDefaultTheme } = useUiPreferences();
   const [projects, setProjects] = useState<typeof portfolioProjects>([]);
   const [profile, setProfile] = useState(portfolioProfile);
-  const [skills, setSkills] = useState(portfolioSkills.map((skill) => ({ name: skill.name, group: skill.group })));
+  const [skills, setSkills] = useState(portfolioSkills.map((skill) => ({ name: skill.name, iconName: skill.name, group: skill.group })));
   const [services, setServices] = useState(portfolioServices.map((service) => ({ title: service.title, description: service.description, icon: "web" })));
   const [experience, setExperience] = useState(portfolioExperience.map((item) => ({ title: item.title, organization: item.organization, description: item.description, type: item.type })));
   const stateText = useTranslations("asyncState");
@@ -143,7 +144,7 @@ export default function HomePage() {
           const links = data.profile.socialLinks;
           setProfile((current) => ({ ...current, name: data.profile!.name[locale] || data.profile!.name.en || data.settings.ownerName || "", role: data.profile!.title[locale] || data.profile!.title.en || data.settings.professionalTitle || "", introduction: data.profile!.mainIntroduction[locale] || data.profile!.mainIntroduction.en || "", about: data.profile!.additionalIntroduction[locale] || data.profile!.additionalIntroduction.en || "", email: links.find((link) => link.label.toLowerCase() === "email")?.url.replace(/^mailto:/, "") || "", github: links.find((link) => link.label.toLowerCase() === "github")?.url || "", linkedin: links.find((link) => link.label.toLowerCase() === "linkedin")?.url || "" }));
         }
-        setSkills(data.skills.map((skill) => ({ name: skill.name[locale] || skill.name.en, group: skill.category })));
+        setSkills(data.skills.map((skill) => ({ name: skill.name[locale] || skill.name.en, iconName: skill.name.en, group: skill.category })));
         setServices(data.services.map((service) => ({ title: service.name[locale] || service.name.en, description: service.description[locale] || service.description.en, icon: service.icon })));
         setExperience(data.experience.map((item) => ({ title: item.title[locale] || item.title.en, organization: item.organization[locale] || item.organization.en, description: item.description[locale] || item.description.en, type: item.type })));
       })
@@ -181,7 +182,7 @@ export default function HomePage() {
       </section>
 
       <section className="tech-strip section-border" aria-label={t("skillsTitle")}>
-        <div className="container tech-strip-inner">{skills.map((skill) => <div className="tech-logo-item" key={`${skill.group}-${skill.name}`}><TechIcon name={skill.name} color={technologyColors[skill.name] ?? "currentColor"} /><span>{skill.name}</span></div>)}</div>
+        <div className="container tech-strip-inner">{skills.map((skill) => <div className="tech-logo-item" key={`${skill.group}-${skill.name}`}><TechIcon name={skill.iconName} color={technologyColors[skill.iconName] ?? "currentColor"} /><span>{skill.name}</span></div>)}</div>
       </section>
 
       <section className="section section-border" id="about">
