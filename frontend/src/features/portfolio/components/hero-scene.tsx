@@ -1,11 +1,15 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
-/* The hero backdrop: an SVG grid and the AE monogram, both nudged by the pointer.
-   Everything is CSS 3D; the only JavaScript is writing two custom properties. */
+/* The hero backdrop: the AE monogram as a lit 3D object, with a static
+   monogram and grid as the fallback when WebGL is missing, the visitor asked
+   for reduced motion, or the 3D chunk never arrives. The 3D module is imported
+   only after the first paint so it never blocks the initial render. */
 export function HeroScene({ monogram }: { monogram: string }) {
   const sceneRef = useRef<HTMLDivElement>(null);
+  const hostRef = useRef<HTMLDivElement>(null);
+  const [live, setLive] = useState(false);
 
   useEffect(() => {
     const node = sceneRef.current;
@@ -53,6 +57,43 @@ export function HeroScene({ monogram }: { monogram: string }) {
     };
   }, []);
 
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const probe = document.createElement("canvas");
+    const supported = Boolean(probe.getContext("webgl2") ?? probe.getContext("webgl"));
+    if (!supported) return;
+
+    let stop: (() => void) | undefined;
+    let cancelled = false;
+    let timer = 0;
+
+    const start = () => {
+      import("./hero-monogram-3d")
+        .then((mod) => {
+          if (cancelled || !hostRef.current) return;
+          stop = mod.mount(hostRef.current);
+          setLive(true);
+        })
+        .catch(() => {
+          /* keep the static monogram */
+        });
+    };
+
+    const afterPaint = window.requestAnimationFrame(() => {
+      timer = window.setTimeout(start, 120);
+    });
+
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(afterPaint);
+      if (timer) window.clearTimeout(timer);
+      if (stop) stop();
+    };
+  }, []);
+
   return (
     <div className="hero-scene" ref={sceneRef} aria-hidden="true">
       <svg className="hero-grid" focusable="false">
@@ -71,7 +112,18 @@ export function HeroScene({ monogram }: { monogram: string }) {
         </defs>
         <rect width="100%" height="100%" fill="url(#hero-grid-cells)" mask="url(#hero-grid-mask)" />
       </svg>
-      <div className="hero-monogram">{monogram}</div>
+      <div
+        className="hero-monogram"
+        style={{
+          color: "#ff6b35",
+          WebkitTextStroke: "0",
+          opacity: live ? 0 : 0.92,
+          transition: "opacity .5s ease",
+        }}
+      >
+        {monogram}
+      </div>
+      <div ref={hostRef} style={{ position: "absolute", inset: 0, zIndex: 1 }} />
     </div>
   );
 }
