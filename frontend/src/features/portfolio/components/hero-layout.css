@@ -11,10 +11,10 @@
   position: absolute;
   z-index: 0;
   pointer-events: none;
-  inset-block-start: 18%;
-  inset-inline-start: 42%;
-  width: 64%;
-  height: 56%;
+  inset-block-start: 24%;
+  inset-inline-start: 45%;
+  width: 55%;
+  height: 46%;
   background: #ff6b35;
   transform: rotate(-7deg);
 }
@@ -25,13 +25,13 @@
   pointer-events: none;
   inset-block-start: 50%;
   inset-block-end: auto;
-  inset-inline-start: 50%;
+  inset-inline-start: 47%;
   inset-inline-end: auto;
   transform: translate(0, -50%);
   color: #0a0a0b;
   -webkit-text-stroke: 0;
   opacity: 1;
-  font-size: clamp(150px, 27vw, 430px);
+  font-size: clamp(130px, 21vw, 330px);
   line-height: 0.8;
   letter-spacing: -0.05em;
 }
@@ -47,26 +47,26 @@ html[dir="rtl"] .hero:has(.hero-scene) .hero-monogram {
 
 @media (max-width: 767px) {
   .hero:has(.hero-scene) .hero-slab {
-    inset-block-start: 10%;
-    inset-inline-start: 30%;
-    width: 84%;
-    height: 42%;
+    inset-block-start: 12%;
+    inset-inline-start: 34%;
+    width: 74%;
+    height: 38%;
   }
   .hero:has(.hero-scene) .hero-monogram {
-    inset-inline-start: 40%;
-    font-size: clamp(120px, 36vw, 250px);
+    inset-inline-start: 38%;
+    font-size: clamp(110px, 32vw, 220px);
   }
 }
 
 @media (min-width: 768px) and (max-width: 1023px) {
   .hero:has(.hero-scene) .hero-slab {
-    inset-block-start: 14%;
-    inset-inline-start: 38%;
-    width: 70%;
-    height: 50%;
+    inset-block-start: 16%;
+    inset-inline-start: 40%;
+    width: 62%;
+    height: 44%;
   }
   .hero:has(.hero-scene) .hero-monogram {
     inset-inline-start: 44%;
-    font-size: clamp(180px, 30vw, 320px);
+    font-size: clamp(160px, 26vw, 280px);
   }
 }
