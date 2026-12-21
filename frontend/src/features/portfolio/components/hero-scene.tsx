@@ -116,7 +116,7 @@ export function HeroScene({ monogram }: { monogram: string }) {
       mono.style.justifyContent = "center";
       mono.style.lineHeight = "1";
       mono.style.transform = "none";
-      mono.style.fontSize = Math.min(rect.h * 0.92, rect.w * 0.6) + "px";
+      mono.style.fontSize = Math.min(rect.h * 0.84, rect.w * 0.55) + "px";
       mono.dataset.aeBox = JSON.stringify({
         x: Math.round(rect.x),
         y: Math.round(rect.y),
