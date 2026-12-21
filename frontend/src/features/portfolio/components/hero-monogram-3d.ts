@@ -66,13 +66,13 @@ type Lights = {
 function paintTheme(theme: string, materials: MeshStandardMaterial[], lights: Lights): void {
   const light = theme === "light";
   materials[1].color.set(light ? INK : CREAM);
-  lights.ambient.intensity = light ? 1.15 : 0.55;
-  lights.ambient.color.set(light ? "#ffffff" : "#3a2a20");
-  lights.key.intensity = light ? 2.5 : 2.2;
+  lights.ambient.intensity = light ? 1.1 : 0.42;
+  lights.ambient.color.set(light ? "#ffffff" : "#2a1d16");
+  lights.key.intensity = light ? 2.9 : 3.0;
   lights.key.color.set(light ? "#e2551f" : ORANGE);
-  lights.rim.intensity = light ? 1.1 : 1.6;
+  lights.rim.intensity = light ? 1.3 : 2.2;
   lights.rim.color.set(light ? "#ffffff" : CREAM);
-  lights.fill.intensity = light ? 0.75 : 0.85;
+  lights.fill.intensity = light ? 0.8 : 0.9;
   lights.fill.color.set(light ? "#ffd9c6" : "#ff9a6b");
 }
 
@@ -98,6 +98,7 @@ export function mount(host: HTMLElement): () => void {
   letterA.position.x = -0.98;
   letterE.position.x = 0.98;
   monogram.add(letterA, letterE);
+  monogram.rotation.set(0.06, -0.34, 0);
   scene.add(monogram);
 
   const lights: Lights = {
@@ -106,8 +107,8 @@ export function mount(host: HTMLElement): () => void {
     rim: new DirectionalLight(CREAM, 1.6),
     fill: new DirectionalLight("#ff9a6b", 0.85),
   };
-  lights.key.position.set(2.4, 3.2, 4.2);
-  lights.rim.position.set(-3.4, 1.4, -2.2);
+  lights.key.position.set(2.9, 3.6, 3.1);
+  lights.rim.position.set(-3.2, 1.2, -2.4);
   lights.fill.position.set(0.6, -2.4, 2.4);
   scene.add(lights.ambient, lights.key, lights.rim, lights.fill);
 
@@ -127,10 +128,12 @@ export function mount(host: HTMLElement): () => void {
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
+    const narrow = camera.aspect < 0.95;
     const vertical = (span / 2) / Math.tan((camera.fov * Math.PI) / 360);
-    const fit = vertical / Math.min(1, camera.aspect * 0.82);
-    camera.position.set(0, 0, fit * 1.5);
+    camera.position.set(0, 0, vertical * (narrow ? 2.35 : 1.45));
     camera.lookAt(0, 0, 0);
+    monogram.position.set(narrow ? 0 : 1.15, narrow ? 1.15 : 0.12, 0);
+    monogram.scale.setScalar(narrow ? 0.82 : 1);
   }
   resize();
 
