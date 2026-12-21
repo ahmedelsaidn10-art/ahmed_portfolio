@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
-import { Menu, Moon, Sun, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Globe, Menu, Moon, SlidersHorizontal, Sun, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useUiPreferences } from "@/providers/ui-preferences-provider";
 
@@ -13,6 +13,9 @@ export function PublicHeader() {
   const pathname = usePathname();
   const [activeSection, setActiveSection] = useState("home");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [preferencesOpen, setPreferencesOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const preferencesRef = useRef<HTMLDivElement>(null);
   const links = [
     { label: t("home"), href: "/#home", key: "home" },
     { label: t("about"), href: "/#about", key: "about" },
@@ -48,6 +51,30 @@ export function PublicHeader() {
   }, [pathname]);
 
   useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!preferencesOpen) return;
+    const closePreferences = (event: MouseEvent | KeyboardEvent) => {
+      if (event instanceof KeyboardEvent) {
+        if (event.key === "Escape") setPreferencesOpen(false);
+        return;
+      }
+      if (preferencesRef.current && !preferencesRef.current.contains(event.target as Node)) setPreferencesOpen(false);
+    };
+    document.addEventListener("mousedown", closePreferences);
+    document.addEventListener("keydown", closePreferences);
+    return () => {
+      document.removeEventListener("mousedown", closePreferences);
+      document.removeEventListener("keydown", closePreferences);
+    };
+  }, [preferencesOpen]);
+
+  useEffect(() => {
     if (!mobileMenuOpen) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -64,7 +91,7 @@ export function PublicHeader() {
     : pathname.startsWith("/projects") ? "projects" : "";
 
   return (
-    <div className="site-header-wrap">
+    <div className="site-header-wrap" data-scrolled={scrolled ? "true" : undefined}>
       <header className="site-header container">
         <Link className="brand" href="/#home" aria-label="Portfolio home">
           Portfolio<span className="brand-mark">.</span>
@@ -84,12 +111,31 @@ export function PublicHeader() {
         </nav>
 
         <div className="header-actions">
-          <button className="locale-switch" type="button" onClick={toggleLocale} aria-label={t("switchLanguage")}>
-            <span className="selected">{locale === "en" ? "AR" : "EN"}</span>
-          </button>
-          <button className="icon-button" type="button" onClick={toggleTheme} aria-label={theme === "dark" ? t("switchToLight") : t("switchToDark")}>
-            {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
-          </button>
+          <div className="header-preferences" ref={preferencesRef}>
+            <button
+              className="icon-button"
+              type="button"
+              aria-haspopup="menu"
+              aria-expanded={preferencesOpen}
+              aria-controls="header-preferences-menu"
+              aria-label={t("switchLanguage")}
+              onClick={() => setPreferencesOpen((open) => !open)}
+            >
+              <SlidersHorizontal size={17} />
+            </button>
+            {preferencesOpen && (
+              <div className="header-preferences-menu" id="header-preferences-menu" role="menu">
+                <button role="menuitem" type="button" onClick={() => { toggleLocale(); setPreferencesOpen(false); }} aria-label={t("switchLanguage")}>
+                  <Globe size={15} />
+                  <span className="header-preference-value">{locale === "en" ? "AR" : "EN"}</span>
+                </button>
+                <button role="menuitem" type="button" onClick={() => { toggleTheme(); setPreferencesOpen(false); }} aria-label={theme === "dark" ? t("switchToLight") : t("switchToDark")}>
+                  {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
+                  <span className="header-preference-value">{theme === "dark" ? "Light" : "Dark"}</span>
+                </button>
+              </div>
+            )}
+          </div>
           <Link className="header-cta" href="/#contact">{t("letsTalk")}</Link>
           <button className="icon-button mobile-menu-button" type="button" aria-label={t("navigation")} aria-expanded={mobileMenuOpen} aria-controls="public-navigation" onClick={() => setMobileMenuOpen((open) => !open)}>
             {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
