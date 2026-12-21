@@ -33,6 +33,7 @@
   },
   "home": {
     "hello": "Hello, I'm {name}",
+    "availability": "Open to work",
     "role": "Full-Stack Web Developer",
     "tagline": "from idea to launch.",
     "headline": "Building Modern Web Experiences From Frontend to Backend.",
@@ -637,3 +638,4 @@
     "toastRefreshed": "Records refreshed."
   }
 }
+
