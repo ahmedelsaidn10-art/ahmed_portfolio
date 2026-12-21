@@ -13,17 +13,24 @@ const inter = localFont({
   display: "swap",
 });
 
-const cairo = localFont({
-  src: "./fonts/cairo-arabic-variable.woff2",
-  variable: "--font-cairo",
-  weight: "200 1000",
+const alexandria = localFont({
+  src: "./fonts/alexandria-arabic-variable.woff2",
+  variable: "--font-alexandria",
+  weight: "100 900",
   display: "swap",
 });
 
-const sourceCodePro = localFont({
-  src: "./fonts/source-code-pro-latin-variable.woff2",
-  variable: "--font-source-code-pro",
-  weight: "200 900",
+const bricolage = localFont({
+  src: "./fonts/bricolage-grotesque-latin-variable.woff2",
+  variable: "--font-bricolage",
+  weight: "200 800",
+  display: "swap",
+});
+
+const plexMono = localFont({
+  src: "./fonts/ibm-plex-mono-latin-regular.woff2",
+  variable: "--font-plex-mono",
+  weight: "400",
   display: "swap",
 });
 
@@ -42,7 +49,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const theme = savedTheme === "light" || savedTheme === "dark" ? savedTheme : "dark";
 
   return (
-    <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} data-theme={theme} data-scroll-behavior="smooth" className={`${inter.variable} ${cairo.variable} ${sourceCodePro.variable}`}>
+    <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} data-theme={theme} data-scroll-behavior="smooth" className={`${inter.variable} ${alexandria.variable} ${bricolage.variable} ${plexMono.variable}`}>
       <body><UiPreferencesProvider initialLocale={locale} initialTheme={theme} hasSavedTheme={savedTheme === "light" || savedTheme === "dark"}>{children}</UiPreferencesProvider></body>
     </html>
   );
