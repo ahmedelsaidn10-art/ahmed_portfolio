@@ -1,40 +1,72 @@
-/* Hero split layout: the monogram gets its own space instead of sitting
-   behind the copy, so it can be large without ever crossing text. */
+/* Hero graphic layout: a slanted orange slab behind the copy, with the AE
+   monogram as a solid black glyph on top of it. The slab sits on the side
+   opposite the text start (right in LTR, left in RTL) and bleeds past the
+   edge; the other side stays empty. */
+
+.hero:has(.hero-scene) {
+  overflow: hidden;
+}
+
+.hero:has(.hero-scene) .hero-slab {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  inset-block-start: 18%;
+  inset-inline-start: 42%;
+  width: 64%;
+  height: 56%;
+  background: #ff6b35;
+  transform: rotate(-7deg);
+}
+
+.hero:has(.hero-scene) .hero-monogram {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  inset-block-start: 50%;
+  inset-block-end: auto;
+  inset-inline-start: 50%;
+  inset-inline-end: auto;
+  transform: translate(0, -50%);
+  color: #0a0a0b;
+  -webkit-text-stroke: 0;
+  opacity: 1;
+  font-size: clamp(150px, 27vw, 430px);
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+}
+
+.hero:has(.hero-scene) .hero-copy {
+  position: relative;
+  z-index: 2;
+}
+
+html[dir="rtl"] .hero:has(.hero-scene) .hero-monogram {
+  letter-spacing: 0;
+}
+
 @media (max-width: 767px) {
-  .hero:has(.hero-scene) {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
+  .hero:has(.hero-scene) .hero-slab {
+    inset-block-start: 10%;
+    inset-inline-start: 30%;
+    width: 84%;
+    height: 42%;
   }
-  .hero:has(.hero-scene) .hero-scene {
-    position: relative;
-    inset: auto;
-    width: 100%;
-    height: 58vw;
-    min-height: 190px;
-    max-height: 300px;
-    margin-bottom: 28px;
-    order: 0;
-  }
-  .hero:has(.hero-scene) .hero-copy {
-    order: 1;
-    padding-top: 0;
+  .hero:has(.hero-scene) .hero-monogram {
+    inset-inline-start: 40%;
+    font-size: clamp(120px, 36vw, 250px);
   }
 }
 
-@media (min-width: 768px) {
-  .hero:has(.hero-scene) {
-    display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
-    align-items: center;
-    column-gap: 28px;
+@media (min-width: 768px) and (max-width: 1023px) {
+  .hero:has(.hero-scene) .hero-slab {
+    inset-block-start: 14%;
+    inset-inline-start: 38%;
+    width: 70%;
+    height: 50%;
   }
-  .hero:has(.hero-scene) .hero-scene {
-    position: relative;
-    inset: auto;
-    height: min(560px, 70vh);
-  }
-  .hero:has(.hero-scene) .hero-copy {
-    min-width: 0;
+  .hero:has(.hero-scene) .hero-monogram {
+    inset-inline-start: 44%;
+    font-size: clamp(180px, 30vw, 320px);
   }
 }
