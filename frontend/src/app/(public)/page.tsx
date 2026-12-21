@@ -35,6 +35,7 @@ import { useEffect, useState } from "react";
 import { publicPortfolioApi } from "@/features/portfolio/public-portfolio-api";
 import { useUiPreferences } from "@/providers/ui-preferences-provider";
 import { PageLoadError, PageLoading } from "@/components/shared/data-state";
+import { HeroScene } from "@/features/portfolio/components/hero-scene";
 
 function SectionHeading({ eyebrow, title, description }: { eyebrow: string; title: string; description: string }) {
   return (
@@ -163,11 +164,13 @@ export default function HomePage() {
 
   return (
     <main>
-      <section className="container hero" id="home">
-        <div className="hero-copy">
+      <section className="hero" id="home">
+        <HeroScene monogram="AE" />
+        <div className="container hero-copy">
           <span className="eyebrow">{t("hello", { name: profile.name })}</span>
-          <h1>{profile.role}<br /><span className="gradient-text">{t("tagline")}</span></h1>
+          <h1><span className="hero-title-line">{profile.role}</span><span className="hero-title-line gradient-text">{t("tagline")}</span></h1>
           <p>{profile.introduction}</p>
+          <div className="hero-meta"><span>{t("availability")}</span><span>{t("location")}</span></div>
           <div className="hero-actions">
             <Link className="button-primary" href="/projects">{t("exploreWork")} <ArrowRight size={16} /></Link>
             <Link className="button-secondary" href="#contact">{t("letsTalk")} <ArrowUpRight size={15} /></Link>
@@ -178,7 +181,6 @@ export default function HomePage() {
             <a href={`mailto:${profile.email}`}><Mail size={16} /> {t("email")}</a>
           </div>
         </div>
-      <CodeWindow name={profile.name} />
       </section>
 
       <section className="tech-strip section-border" aria-label={t("skillsTitle")}>
@@ -257,3 +259,4 @@ export default function HomePage() {
     </main>
   );
 }
+
