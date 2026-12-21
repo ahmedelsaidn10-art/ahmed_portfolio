@@ -28,10 +28,13 @@ function freeArea(scene: HTMLElement): Rect {
   const copyRight = box.right - heroRect.left;
   const copyTop = box.top - heroRect.top;
   const copyBottom = box.bottom - heroRect.top;
-  const sideSpace = width - copyRight;
+  const leftSpace = box.left - heroRect.left;
+  const rightSpace = width - copyRight;
+  const sideSpace = Math.max(leftSpace, rightSpace);
 
-  if (sideSpace > 260) {
-    return { x: copyRight + 18, y: top, w: sideSpace - 36, h: Math.max(140, height - top - 20) };
+  if (sideSpace > 220) {
+    const x = rightSpace >= leftSpace ? copyRight + 18 : 12;
+    return { x, y: top, w: sideSpace - 30, h: Math.max(160, height - top - 20) };
   }
 
   const band = copyTop - top - 12;
