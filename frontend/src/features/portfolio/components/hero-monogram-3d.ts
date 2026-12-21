@@ -35,8 +35,8 @@ function bar(
 
 function buildLetterA(material: MeshStandardMaterial, depth: number): Group {
   const letter = new Group();
-  letter.add(bar(0.32, 2.2, depth, -0.42, 0, 0.28));
-  letter.add(bar(0.32, 2.2, depth, 0.42, 0, -0.28));
+  letter.add(bar(0.32, 2.2, depth, -0.42, 0, -0.3));
+  letter.add(bar(0.32, 2.2, depth, 0.42, 0, 0.3));
   letter.add(bar(0.92, 0.28, depth, 0, -0.12, 0));
   letter.children.forEach((child) => {
     (child as Mesh).material = material;
@@ -66,7 +66,7 @@ type Lights = {
 function paintTheme(theme: string, materials: MeshStandardMaterial[], lights: Lights): void {
   const light = theme === "light";
   materials[1].color.set(light ? INK : CREAM);
-  lights.ambient.intensity = light ? 1.1 : 0.42;
+  lights.ambient.intensity = light ? 1.1 : 0.3;
   lights.ambient.color.set(light ? "#ffffff" : "#2a1d16");
   lights.key.intensity = light ? 2.9 : 3.0;
   lights.key.color.set(light ? "#e2551f" : ORANGE);
@@ -90,7 +90,7 @@ export function mount(host: HTMLElement): () => void {
 
   const orange = new MeshStandardMaterial({ color: ORANGE, roughness: 0.34, metalness: 0.18 });
   const accent = new MeshStandardMaterial({ color: CREAM, roughness: 0.5, metalness: 0.04 });
-  const depth = 0.46;
+  const depth = 0.6;
 
   const monogram = new Group();
   const letterA = buildLetterA(orange, depth);
@@ -98,7 +98,7 @@ export function mount(host: HTMLElement): () => void {
   letterA.position.x = -0.98;
   letterE.position.x = 0.98;
   monogram.add(letterA, letterE);
-  monogram.rotation.set(0.06, -0.34, 0);
+  monogram.rotation.set(0.12, -0.52, 0);
   scene.add(monogram);
 
   const lights: Lights = {
@@ -132,8 +132,8 @@ export function mount(host: HTMLElement): () => void {
     const vertical = (span / 2) / Math.tan((camera.fov * Math.PI) / 360);
     camera.position.set(0, 0, vertical * (narrow ? 2.35 : 1.45));
     camera.lookAt(0, 0, 0);
-    monogram.position.set(narrow ? 0 : 1.15, narrow ? 1.15 : 0.12, 0);
-    monogram.scale.setScalar(narrow ? 0.82 : 1);
+    monogram.position.set(narrow ? 0.55 : 1.35, narrow ? 1.95 : 0.35, 0);
+    monogram.scale.setScalar(narrow ? 0.55 : 0.95);
   }
   resize();
 
