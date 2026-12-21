@@ -132,8 +132,8 @@ export function mount(host: HTMLElement): () => void {
     const vertical = (span / 2) / Math.tan((camera.fov * Math.PI) / 360);
     camera.position.set(0, 0, vertical * (narrow ? 2.35 : 1.45));
     camera.lookAt(0, 0, 0);
-    monogram.position.set(narrow ? 0.55 : 1.35, narrow ? 1.95 : 0.35, 0);
-    monogram.scale.setScalar(narrow ? 0.55 : 0.95);
+    monogram.position.set(narrow ? 0.95 : 1.35, narrow ? 2.25 : 0.35, 0);
+    monogram.scale.setScalar(narrow ? 0.5 : 0.95);
   }
   resize();
 
