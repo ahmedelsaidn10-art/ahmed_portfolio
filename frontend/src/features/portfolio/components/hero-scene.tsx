@@ -2,13 +2,50 @@
 
 import { useEffect, useRef, useState } from "react";
 
+type Rect = { x: number; y: number; w: number; h: number };
+
 /* The hero backdrop: the AE monogram as a lit 3D object, with a static
    monogram and grid as the fallback when WebGL is missing, the visitor asked
    for reduced motion, or the 3D chunk never arrives. The 3D module is imported
-   only after the first paint so it never blocks the initial render. */
+   only after the first paint so it never blocks the initial render. Both the
+   3D object and the static monogram are fitted into the free area of the hero
+   so the monogram never crosses the copy. */
+
+function freeArea(scene: HTMLElement): Rect {
+  const heroRect = scene.getBoundingClientRect();
+  const width = heroRect.width || 1;
+  const height = heroRect.height || 1;
+  const header = document.querySelector("header");
+  const headerBottom = header ? Math.max(0, header.getBoundingClientRect().bottom - heroRect.top) : 0;
+  const top = headerBottom + 10;
+  const copy = document.querySelector(".hero-copy");
+
+  if (!copy) {
+    return { x: width * 0.55, y: top, w: width * 0.42, h: Math.max(120, height - top - 20) };
+  }
+
+  const box = copy.getBoundingClientRect();
+  const copyRight = box.right - heroRect.left;
+  const copyTop = box.top - heroRect.top;
+  const copyBottom = box.bottom - heroRect.top;
+  const sideSpace = width - copyRight;
+
+  if (sideSpace > 260) {
+    return { x: copyRight + 18, y: top, w: sideSpace - 36, h: Math.max(140, height - top - 20) };
+  }
+
+  const band = copyTop - top - 12;
+  if (band > 70) {
+    return { x: 12, y: top, w: width - 24, h: band };
+  }
+
+  return { x: 12, y: copyBottom + 10, w: width - 24, h: Math.max(60, height - copyBottom - 26) };
+}
+
 export function HeroScene({ monogram }: { monogram: string }) {
   const sceneRef = useRef<HTMLDivElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
+  const monoRef = useRef<HTMLDivElement>(null);
   const [live, setLive] = useState(false);
 
   useEffect(() => {
@@ -57,9 +94,51 @@ export function HeroScene({ monogram }: { monogram: string }) {
     };
   }, []);
 
+  /* Keep the static monogram inside the free area, so the fallback never
+     crosses the copy either. */
+  useEffect(() => {
+    const scene = sceneRef.current;
+    const mono = monoRef.current;
+    if (!scene || !mono) return;
+
+    function place() {
+      if (!scene || !mono) return;
+      const rect = freeArea(scene);
+      mono.style.position = "absolute";
+      mono.style.insetBlockStart = "auto";
+      mono.style.insetInlineEnd = "auto";
+      mono.style.top = rect.y + "px";
+      mono.style.left = rect.x + "px";
+      mono.style.width = rect.w + "px";
+      mono.style.height = rect.h + "px";
+      mono.style.display = "flex";
+      mono.style.alignItems = "center";
+      mono.style.justifyContent = "center";
+      mono.style.lineHeight = "1";
+      mono.style.transform = "none";
+      mono.style.fontSize = Math.min(rect.h * 0.92, rect.w * 0.6) + "px";
+      mono.dataset.aeBox = JSON.stringify({
+        x: Math.round(rect.x),
+        y: Math.round(rect.y),
+        w: Math.round(rect.w),
+        h: Math.round(rect.h),
+      });
+    }
+
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(scene);
+    window.addEventListener("resize", place);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", place);
+    };
+  }, []);
+
   useEffect(() => {
     const host = hostRef.current;
-    if (!host) return;
+    const scene = sceneRef.current;
+    if (!host || !scene) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const probe = document.createElement("canvas");
@@ -73,8 +152,8 @@ export function HeroScene({ monogram }: { monogram: string }) {
     const start = () => {
       import("./hero-monogram-3d")
         .then((mod) => {
-          if (cancelled || !hostRef.current) return;
-          stop = mod.mount(hostRef.current);
+          if (cancelled || !hostRef.current || !sceneRef.current) return;
+          stop = mod.mount(hostRef.current, () => freeArea(sceneRef.current as HTMLDivElement));
           setLive(true);
         })
         .catch(() => {
@@ -114,6 +193,7 @@ export function HeroScene({ monogram }: { monogram: string }) {
       </svg>
       <div
         className="hero-monogram"
+        ref={monoRef}
         style={{
           color: "#ff6b35",
           WebkitTextStroke: "0",
