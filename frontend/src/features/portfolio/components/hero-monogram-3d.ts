@@ -8,16 +8,21 @@ import {
   MeshStandardMaterial,
   PerspectiveCamera,
   Scene,
+  Sphere,
   Vector3,
   WebGLRenderer,
 } from "three";
 
 /* The hero monogram as a real lit object. Loaded only after the first paint,
-   only when WebGL exists and the visitor has not asked for reduced motion. */
+   only when WebGL exists and the visitor has not asked for reduced motion.
+   It is fitted into the free area of the hero (passed in by the caller) using
+   its bounding sphere, so no rotation can ever push it over the copy. */
 
 const ORANGE = "#ff6b35";
 const CREAM = "#f3efe8";
 const INK = "#1a1512";
+
+export type Rect = { x: number; y: number; w: number; h: number };
 
 function bar(
   width: number,
@@ -76,7 +81,7 @@ function paintTheme(theme: string, materials: MeshStandardMaterial[], lights: Li
   lights.fill.color.set(light ? "#ffd9c6" : "#ff9a6b");
 }
 
-export function mount(host: HTMLElement): () => void {
+export function mount(host: HTMLElement, getFree: () => Rect): () => void {
   const scene = new Scene();
   const camera = new PerspectiveCamera(36, 1, 0.1, 100);
 
@@ -102,10 +107,10 @@ export function mount(host: HTMLElement): () => void {
   scene.add(monogram);
 
   const lights: Lights = {
-    ambient: new AmbientLight("#3a2a20", 0.55),
-    key: new DirectionalLight(ORANGE, 2.2),
-    rim: new DirectionalLight(CREAM, 1.6),
-    fill: new DirectionalLight("#ff9a6b", 0.85),
+    ambient: new AmbientLight("#2a1d16", 0.3),
+    key: new DirectionalLight(ORANGE, 3),
+    rim: new DirectionalLight(CREAM, 2.2),
+    fill: new DirectionalLight("#ff9a6b", 0.9),
   };
   lights.key.position.set(2.9, 3.6, 3.1);
   lights.rim.position.set(-3.2, 1.2, -2.4);
@@ -119,26 +124,44 @@ export function mount(host: HTMLElement): () => void {
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
   const bounds = new Box3().setFromObject(monogram);
-  const size = bounds.getSize(new Vector3());
-  const span = Math.max(size.x, size.y);
+  const sphere = bounds.getBoundingSphere(new Sphere());
+  const radius = Math.max(sphere.radius, 0.001);
+  const distance = radius * 5.2;
+  const center = new Vector3();
 
-  function resize(): void {
+  function fit(): void {
     const width = host.clientWidth || 1;
     const height = host.clientHeight || 1;
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
-    const narrow = camera.aspect < 0.95;
-    const vertical = (span / 2) / Math.tan((camera.fov * Math.PI) / 360);
-    camera.position.set(0, 0, vertical * (narrow ? 2.35 : 1.45));
+    camera.position.set(0, 0, distance);
     camera.lookAt(0, 0, 0);
-    monogram.position.set(narrow ? 1.25 : 1.35, narrow ? 2.75 : 0.35, 0);
-    monogram.scale.setScalar(narrow ? 0.5 : 0.95);
-  }
-  resize();
 
-  const sizeObserver = new ResizeObserver(resize);
+    const free = getFree();
+    const unitsPerPixel = (2 * distance * Math.tan((camera.fov * Math.PI) / 360)) / height;
+    const radiusPx = radius / unitsPerPixel;
+    const scale = Math.min(free.w / (2 * radiusPx), free.h / (2 * radiusPx)) * 0.92;
+    monogram.scale.setScalar(Math.max(scale, 0.001));
+
+    const hostBox = host.getBoundingClientRect();
+    const cx = free.x + free.w / 2;
+    const cy = free.y + free.h / 2;
+    monogram.position.set((cx - width / 2) * unitsPerPixel, -(cy - height / 2) * unitsPerPixel, 0);
+    monogram.updateMatrixWorld();
+
+    host.dataset.aeBox = JSON.stringify({
+      x: Math.round(hostBox.left + cx - radiusPx * scale),
+      y: Math.round(hostBox.top + cy - radiusPx * scale),
+      w: Math.round(radiusPx * scale * 2),
+      h: Math.round(radiusPx * scale * 2),
+    });
+  }
+
+  fit();
+  const sizeObserver = new ResizeObserver(fit);
   sizeObserver.observe(host);
+  window.addEventListener("resize", fit);
 
   let targetX = 0;
   let targetY = 0;
@@ -163,8 +186,8 @@ export function mount(host: HTMLElement): () => void {
     if (!visible) return;
     currentX += (targetX - currentX) * 0.08;
     currentY += (targetY - currentY) * 0.08;
-    monogram.rotation.y = currentX * 0.42;
-    monogram.rotation.x = -currentY * 0.3;
+    monogram.rotation.y = -0.52 + currentX * 0.34;
+    monogram.rotation.x = 0.12 - currentY * 0.24;
     renderer.render(scene, camera);
     frame = window.requestAnimationFrame(render);
   }
@@ -182,6 +205,7 @@ export function mount(host: HTMLElement): () => void {
   return () => {
     if (frame) window.cancelAnimationFrame(frame);
     window.removeEventListener("pointermove", handleMove);
+    window.removeEventListener("resize", fit);
     document.documentElement.removeEventListener("pointerleave", reset);
     visibility.disconnect();
     sizeObserver.disconnect();
