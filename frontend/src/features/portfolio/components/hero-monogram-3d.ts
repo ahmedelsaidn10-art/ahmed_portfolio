@@ -141,7 +141,7 @@ export function mount(host: HTMLElement, getFree: () => Rect): () => void {
     const free = getFree();
     const unitsPerPixel = (2 * distance * Math.tan((camera.fov * Math.PI) / 360)) / height;
     const radiusPx = radius / unitsPerPixel;
-    const scale = Math.min(free.w / (2 * radiusPx), free.h / (2 * radiusPx)) * 0.92;
+    const scale = Math.min(free.w / (2 * radiusPx), free.h / (2 * radiusPx)) * 0.84;
     monogram.scale.setScalar(Math.max(scale, 0.001));
 
     const hostBox = host.getBoundingClientRect();
