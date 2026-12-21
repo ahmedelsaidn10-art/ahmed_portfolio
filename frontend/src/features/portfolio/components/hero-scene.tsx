@@ -24,8 +24,14 @@ export function HeroScene({ monogram }: { monogram: string }) {
         </defs>
         <rect width="100%" height="100%" fill="url(#hero-grid-cells)" mask="url(#hero-grid-mask)" />
       </svg>
-      <div className="hero-slab" />
-      <div className="hero-monogram">{monogram}</div>
+      <div className="hero-slab">
+        <div className="hero-slab-inner">
+          <div className="hero-monogram">{monogram}</div>
+          <span className="hero-slab-rule" />
+          <span className="hero-slab-name">AHMED ELSAYED</span>
+          <span className="hero-slab-role">FULL-STACK DEVELOPER</span>
+        </div>
+      </div>
     </div>
   );
 }
