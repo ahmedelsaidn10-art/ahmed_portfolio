@@ -1,4 +1,4 @@
-/* Hero split: the graphic (orange slab + black AE) takes one half, the copy
+/* Hero split (graphic half + copy half): the graphic (orange slab + black AE) takes one half, the copy
    takes the other. The graphic sits on the side opposite the text start, and
    the two never overlap. On phones the graphic sits above the copy. */
 
@@ -87,4 +87,48 @@
 
 html[dir="rtl"] .hero:has(.hero-scene) .hero-monogram {
   letter-spacing: 0;
+}
+
+.hero:has(.hero-scene) .hero-slab-inner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transform: rotate(7deg);
+  text-align: center;
+}
+
+.hero:has(.hero-scene) .hero-slab-inner .hero-monogram {
+  position: static;
+  transform: none;
+  font-size: clamp(110px, 15vw, 240px);
+  line-height: 0.82;
+  color: #0a0a0b;
+}
+
+.hero:has(.hero-scene) .hero-slab-rule {
+  display: block;
+  width: 64px;
+  height: 1px;
+  margin: 6px 0;
+  background: #0a0a0b;
+  opacity: 0.35;
+}
+
+.hero:has(.hero-scene) .hero-slab-name {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: clamp(10px, 1.1vw, 13px);
+  letter-spacing: 0.18em;
+  color: #0a0a0b;
+}
+
+.hero:has(.hero-scene) .hero-slab-role {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: clamp(9px, 0.95vw, 11px);
+  letter-spacing: 0.28em;
+  color: #0a0a0b;
+  opacity: 0.75;
 }
