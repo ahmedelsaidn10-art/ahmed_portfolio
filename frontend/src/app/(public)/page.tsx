@@ -50,7 +50,7 @@ function CodeWindow({ name }: { name: string }) {
   const t = useTranslations("home");
   return (
     <div className="hero-visual" aria-label="Decorative code editor illustration">
-      <div className="code-window">
+      <div className="code-window" dir="ltr">
         <div className="code-window-top">
           <div className="window-dots" aria-hidden="true"><i /><i /><i /></div>
           <span>developer.ts</span>
@@ -144,7 +144,7 @@ export default function HomePage() {
           const links = data.profile.socialLinks;
           setProfile((current) => ({ ...current, name: data.profile!.name[locale] || data.profile!.name.en || data.settings.ownerName || "", role: data.profile!.title[locale] || data.profile!.title.en || data.settings.professionalTitle || "", introduction: data.profile!.mainIntroduction[locale] || data.profile!.mainIntroduction.en || "", about: data.profile!.additionalIntroduction[locale] || data.profile!.additionalIntroduction.en || "", email: links.find((link) => link.label.toLowerCase() === "email")?.url.replace(/^mailto:/, "") || "", github: links.find((link) => link.label.toLowerCase() === "github")?.url || "", linkedin: links.find((link) => link.label.toLowerCase() === "linkedin")?.url || "" }));
         }
-        setSkills(data.skills.map((skill) => ({ name: skill.name[locale] || skill.name.en, iconName: skill.name.en, group: skill.category })));
+        setSkills(data.skills.map((skill) => ({ name: skill.name.en, iconName: skill.name.en, group: skill.category })));
         setServices(data.services.map((service) => ({ title: service.name[locale] || service.name.en, description: service.description[locale] || service.description.en, icon: service.icon })));
         setExperience(data.experience.map((item) => ({ title: item.title[locale] || item.title.en, organization: item.organization[locale] || item.organization.en, description: item.description[locale] || item.description.en, type: item.type })));
       })
