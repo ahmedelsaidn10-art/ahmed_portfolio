@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import "./hero-layout.css";
+
 type Rect = { x: number; y: number; w: number; h: number };
 
 /* The hero backdrop: the AE monogram as a lit 3D object, with a static
@@ -25,6 +27,15 @@ function freeArea(scene: HTMLElement): Rect {
   }
 
   const box = copy.getBoundingClientRect();
+
+  /* When the scene has its own column it does not overlap the copy at all,
+     so the whole scene box is free space. */
+  const overlaps =
+    box.left < heroRect.right && box.right > heroRect.left && box.top < heroRect.bottom && box.bottom > heroRect.top;
+  if (!overlaps) {
+    return { x: 10, y: 10, w: Math.max(40, width - 20), h: Math.max(60, height - 20) };
+  }
+
   const copyRight = box.right - heroRect.left;
   const copyTop = box.top - heroRect.top;
   const copyBottom = box.bottom - heroRect.top;
