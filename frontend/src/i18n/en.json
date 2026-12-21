@@ -16,7 +16,12 @@
   "footer": {
     "description": "Full-Stack Web Developer building modern, scalable digital products.",
     "socialLinks": "Social links",
-    "copyright": "© 2026. All rights reserved."
+    "copyright": "© 2026. All rights reserved.",
+    "ctaLine": "Let's build something",
+    "navTitle": "Navigate",
+    "socialTitle": "Elsewhere",
+    "credit": "DESIGNED & BUILT BY AHMED ELSAYED",
+    "emailLabel": "Email"
   },
   "asyncState": {
     "loading": "Loading…",
@@ -101,7 +106,15 @@
     "skillBackend": "Backend Development",
     "skillDatabases": "Databases & ORM",
     "skillTools": "Tools & Technologies",
-    "viewAllSkills": "View All Skills"
+    "viewAllSkills": "View All Skills",
+    "indexSkills": "01 / SKILLS",
+    "indexProjects": "02 / PROJECTS",
+    "indexCertificates": "03 / CERTIFICATES",
+    "statement": "IDEA → CODE → WORKING PRODUCT",
+    "certificateBrand": "ROUTE ACADEMY",
+    "viewCertificate": "View certificate",
+    "closeCertificate": "Close",
+    "certificateNote": "Verified certificate of completion."
   },
   "projects": {
     "home": "Home",
@@ -638,4 +651,3 @@
     "toastRefreshed": "Records refreshed."
   }
 }
-

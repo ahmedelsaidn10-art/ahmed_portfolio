@@ -36,10 +36,13 @@ import { publicPortfolioApi } from "@/features/portfolio/public-portfolio-api";
 import { useUiPreferences } from "@/providers/ui-preferences-provider";
 import { PageLoadError, PageLoading } from "@/components/shared/data-state";
 import { HeroScene } from "@/features/portfolio/components/hero-scene";
+import { CertificateLightbox, type CertificateInfo } from "@/features/portfolio/components/certificate-lightbox";
+import "@/features/portfolio/components/sections-extra.css";
 
-function SectionHeading({ eyebrow, title, description }: { eyebrow: string; title: string; description: string }) {
+function SectionHeading({ eyebrow, title, description, index }: { eyebrow: string; title: string; description: string; index?: string }) {
   return (
     <div className="section-heading">
+      {index ? <span className="section-index">{index}</span> : null}
       <span className="eyebrow">{eyebrow}</span>
       <h2>{title}</h2>
       <p>{description}</p>
@@ -127,6 +130,7 @@ export default function HomePage() {
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+  const [certificate, setCertificate] = useState<CertificateInfo | null>(null);
   useEffect(() => {
     let active = true;
     publicPortfolioApi.get()
@@ -183,6 +187,12 @@ export default function HomePage() {
         </div>
       </section>
 
+      <section className="statement-section" aria-label={t("statement")}>
+        <div className="container">
+          <p className="statement-line">{t("statement")}</p>
+        </div>
+      </section>
+
       <section className="tech-strip section-border" aria-label={t("skillsTitle")}>
         <div className="container tech-strip-inner">{skills.map((skill) => <div className="tech-logo-item" key={`${skill.group}-${skill.name}`}><TechIcon name={skill.iconName} color={technologyColors[skill.iconName] ?? "currentColor"} /><span>{skill.name}</span></div>)}</div>
       </section>
@@ -200,7 +210,7 @@ export default function HomePage() {
 
       <section className="section section-border" id="skills">
         <div className="container skills-section">
-          <div className="skills-section-head"><div><h2>{t("skillsTitle")}</h2><p>{t("skillsDescription")}</p></div></div>
+          <div className="skills-section-head"><div><span className="section-index">{t("indexSkills")}</span><h2>{t("skillsTitle")}</h2><p>{t("skillsDescription")}</p></div></div>
           <div className="skill-grid-reference">{skillGroups.map((group, index) => { const Icon = skillIcons[index % skillIcons.length]; return <article className="skill-category-card" key={group}><div className="skill-category-title"><Icon size={22} /><h3>{skillGroupLabel(group)}</h3></div><div className="skill-chip-list">{skills.filter((skill) => skill.group === group).map((skill) => <span className="skill-chip" key={skill.name}>{skill.name}</span>)}</div></article>; })}</div>
         </div>
       </section>
@@ -218,7 +228,7 @@ export default function HomePage() {
 
       <section className="section section-border" id="projects">
         <div className="container">
-          <SectionHeading eyebrow={t("featuredEyebrow")} title={t("featuredTitle")} description={t("featuredDescription")} />
+          <SectionHeading index={t("indexProjects")} eyebrow={t("featuredEyebrow")} title={t("featuredTitle")} description={t("featuredDescription")} />
           <div className="project-grid">{projects.filter((project) => project.featured).slice(0, 3).map((project) => <ProjectCard key={project.slug} project={project} />)}</div>
           <div className="section-footer"><Link className="button-secondary" href="/projects">{t("viewAll")} <ArrowRight size={15} /></Link></div>
         </div>
@@ -226,12 +236,31 @@ export default function HomePage() {
 
       <section className="section section-border" id="experience">
         <div className="container">
-          <SectionHeading eyebrow={t("experienceEyebrow")} title={t("experienceTitle")} description={t("experienceDescription")} />
-          <div className="experience-layout">
-            <div className="experience-timeline">{experience.map((item) => <article className="experience-card" key={`${item.organization}-${item.title}`}><span className="timeline-dot" /><div><span className="experience-type"><GraduationCap size={14} /> {item.type}</span><h3>{item.organization}</h3><p className="experience-role"><BriefcaseBusiness size={14} /> {item.title}</p><p>{item.description}</p></div></article>)}</div>
+          <SectionHeading index={t("indexCertificates")} eyebrow={t("experienceEyebrow")} title={t("experienceTitle")} description={t("experienceDescription")} />
+          <div className="certificate-grid">
+            {experience.map((item) => (
+              <button type="button" className="certificate-card" key={`${item.organization}-${item.title}`} onClick={() => setCertificate({ title: item.title, organization: item.organization, description: item.description, type: item.type })}>
+                <span className="certificate-preview">
+                  <span className="certificate-preview-inner">
+                    <span className="certificate-preview-brand">{t("certificateBrand")}</span>
+                    <span className="certificate-preview-title">{item.organization}</span>
+                    <span className="certificate-preview-seal">AE</span>
+                  </span>
+                </span>
+                <span className="certificate-body">
+                  <span className="experience-type"><GraduationCap size={14} /> {item.type}</span>
+                  <span className="certificate-title">{item.organization}</span>
+                  <span className="certificate-role"><BriefcaseBusiness size={14} /> {item.title}</span>
+                  <span className="certificate-description">{item.description}</span>
+                  <span className="certificate-cta">{t("viewCertificate")} <ArrowUpRight size={15} /></span>
+                </span>
+              </button>
+            ))}
           </div>
         </div>
       </section>
+
+      <CertificateLightbox certificate={certificate} onClose={() => setCertificate(null)} labels={{ brand: t("certificateBrand"), holder: profile.name, close: t("closeCertificate"), note: t("certificateNote") }} />
 
       <section className="section section-border" id="contact">
         <div className="container contact-container">

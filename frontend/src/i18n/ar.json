@@ -16,7 +16,12 @@
   "footer": {
     "description": "مطور ويب متكامل أبني منتجات رقمية حديثة وقابلة للتوسع.",
     "socialLinks": "روابط التواصل الاجتماعي",
-    "copyright": "© 2026. جميع الحقوق محفوظة."
+    "copyright": "© 2026. جميع الحقوق محفوظة.",
+    "ctaLine": "يلا نبني حاجة",
+    "navTitle": "تنقل",
+    "socialTitle": "تواصل",
+    "credit": "DESIGNED & BUILT BY AHMED ELSAYED",
+    "emailLabel": "البريد الإلكتروني"
   },
   "asyncState": {
     "loading": "جارٍ التحميل…",
@@ -101,7 +106,15 @@
     "skillBackend": "تطوير الواجهات الخلفية",
     "skillDatabases": "قواعد البيانات وORM",
     "skillTools": "الأدوات والتقنيات",
-    "viewAllSkills": "عرض كل المهارات"
+    "viewAllSkills": "عرض كل المهارات",
+    "indexSkills": "01 / المهارات",
+    "indexProjects": "02 / المشاريع",
+    "indexCertificates": "03 / الشهادات",
+    "statement": "فكرة ← كود ← منتج شغال",
+    "certificateBrand": "ROUTE ACADEMY",
+    "viewCertificate": "اعرض الشهادة",
+    "closeCertificate": "إغلاق",
+    "certificateNote": "شهادة إتمام معتمدة."
   },
   "projects": {
     "home": "الرئيسية",
@@ -640,4 +653,3 @@
     "deleteConfirmationDescription": "هل أنت متأكد من حذف {name}؟ لا يمكن التراجع عن هذا الإجراء."
   }
 }
-

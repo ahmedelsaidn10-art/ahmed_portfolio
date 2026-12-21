@@ -1,0 +1,42 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+
+export type CertificateInfo = {
+  title: string;
+  organization: string;
+  description: string;
+  type: string;
+};
+
+/* The certificate lightbox. Native <dialog>, so focus trapping, escape and the backdrop come from the
+   browser and no dependency is needed. */
+export function CertificateLightbox({ certificate, onClose, labels }: { certificate: CertificateInfo | null; onClose: () => void; labels: { brand: string; holder: string; close: string; note: string } }) {
+  const ref = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    if (certificate && !dialog.open) dialog.showModal();
+    if (!certificate && dialog.open) dialog.close();
+  }, [certificate]);
+
+  return (
+    <dialog ref={ref} className="certificate-dialog" aria-label={certificate?.title ?? labels.brand} onClose={onClose} onClick={(event) => { if (event.target === ref.current) onClose(); }}>
+      {certificate ? (
+        <div className="certificate-sheet">
+          <button type="button" className="certificate-close" onClick={onClose} aria-label={labels.close}>×</button>
+          <div className="certificate-paper">
+            <span className="certificate-preview-brand">{labels.brand}</span>
+            <h2>{certificate.title}</h2>
+            <p className="certificate-org">{certificate.organization}</p>
+            <span className="certificate-divider" aria-hidden="true" />
+            <p className="certificate-holder">{labels.holder}</p>
+            <p className="certificate-note">{certificate.description || labels.note}</p>
+            <p className="certificate-date">{certificate.type}</p>
+          </div>
+        </div>
+      ) : null}
+    </dialog>
+  );
+}
