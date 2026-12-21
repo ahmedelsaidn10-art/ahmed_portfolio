@@ -114,7 +114,16 @@
     "certificateBrand": "ROUTE ACADEMY",
     "viewCertificate": "اعرض الشهادة",
     "closeCertificate": "إغلاق",
-    "certificateNote": "شهادة إتمام معتمدة."
+    "certificateNote": "شهادة إتمام معتمدة.",
+    "certificateImageAlt": "شهادة Route Academy",
+    "certificatePrimaryTitle": "دبلومة تطوير الواجهات الأمامية",
+    "certificatePrimaryOrg": "أكاديمية Route",
+    "certificatePrimaryDate": "19 / 3 / 2026",
+    "certificatePrimaryAchievement": "أداء متميز — من أفضل المتفوقين في دبلومة تطوير الواجهات الأمامية",
+    "certificateSecondaryTitle": "دبلومة أساسيات البرمجة",
+    "certificateSecondaryOrg": "أكاديمية Route",
+    "certificateSecondaryDate": "20 / 9 / 2025",
+    "certificateSecondaryNote": "إتمام الدبلومة بنجاح"
   },
   "projects": {
     "home": "الرئيسية",

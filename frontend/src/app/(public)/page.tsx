@@ -166,6 +166,25 @@ export default function HomePage() {
   const skillIcons = [Monitor, Code2, Database, Wrench];
   const technologyColors: Record<string, string> = { HTML5: "#f97316", CSS3: "#0e7490", JavaScript: "#a16207", TypeScript: "#2563eb", React: "#0891b2", "Next.js": "currentColor", Tailwind: "#0891b2", "Tailwind CSS": "#0891b2", "Node.js": "#15803d", "Express.js": "currentColor", PostgreSQL: "#4338ca", MongoDB: "#15803d", Prisma: "#4f46e5", Git: "#ea580c", Docker: "#2563eb", Postman: "#ea580c", "VS Code": "#2563eb", Vercel: "currentColor", "REST APIs": "#4338ca", JWT: "#7c3aed", Mongoose: "#b91c1c", GitHub: "currentColor", npm: "#b91c1c" };
 
+  const routeExperience = experience.find((item) => /route/i.test(item.organization));
+  const otherExperience = experience.filter((item) => !/route/i.test(item.organization));
+  const primaryCertificate: CertificateInfo = {
+    title: routeExperience?.title ?? t("certificatePrimaryTitle"),
+    organization: routeExperience?.organization ?? t("certificatePrimaryOrg"),
+    description: t("certificatePrimaryAchievement"),
+    type: routeExperience?.type ?? t("training"),
+    image: "/images/route-academy-frontend.webp",
+    date: t("certificatePrimaryDate"),
+  };
+  const secondaryCertificate: CertificateInfo = {
+    title: t("certificateSecondaryTitle"),
+    organization: t("certificateSecondaryOrg"),
+    description: t("certificateSecondaryNote"),
+    type: t("training"),
+    image: "/images/route-academy-programming.webp",
+    date: t("certificateSecondaryDate"),
+  };
+
   return (
     <main>
       <section className="hero" id="home">
@@ -237,30 +256,50 @@ export default function HomePage() {
       <section className="section section-border" id="experience">
         <div className="container">
           <SectionHeading index={t("indexCertificates")} eyebrow={t("experienceEyebrow")} title={t("experienceTitle")} description={t("experienceDescription")} />
-          <div className="certificate-grid">
-            {experience.map((item) => (
-              <button type="button" className="certificate-card" key={`${item.organization}-${item.title}`} onClick={() => setCertificate({ title: item.title, organization: item.organization, description: item.description, type: item.type })}>
-                <span className="certificate-preview">
-                  <span className="certificate-preview-inner">
-                    <span className="certificate-preview-brand">{t("certificateBrand")}</span>
-                    <span className="certificate-preview-title">{item.organization}</span>
-                    <span className="certificate-preview-seal">AE</span>
-                  </span>
-                </span>
-                <span className="certificate-body">
-                  <span className="experience-type"><GraduationCap size={14} /> {item.type}</span>
-                  <span className="certificate-title">{item.organization}</span>
-                  <span className="certificate-role"><BriefcaseBusiness size={14} /> {item.title}</span>
-                  <span className="certificate-description">{item.description}</span>
-                  <span className="certificate-cta">{t("viewCertificate")} <ArrowUpRight size={15} /></span>
-                </span>
-              </button>
-            ))}
+          <div className="certificate-path">
+            <button type="button" className="certificate-card certificate-card-primary" onClick={() => setCertificate(primaryCertificate)}>
+              <span className="certificate-thumb">
+                <img src={primaryCertificate.image} alt={t("certificateImageAlt")} loading="lazy" />
+              </span>
+              <span className="certificate-body">
+                <span className="experience-type"><GraduationCap size={14} /> {primaryCertificate.type}</span>
+                <span className="certificate-title">{primaryCertificate.organization}</span>
+                <span className="certificate-role"><BriefcaseBusiness size={14} /> {primaryCertificate.title}</span>
+                <span className="certificate-achievement">{primaryCertificate.description}</span>
+                <span className="certificate-meta">{primaryCertificate.date}</span>
+                <span className="certificate-cta">{t("viewCertificate")} <ArrowUpRight size={15} /></span>
+              </span>
+            </button>
+
+            <button type="button" className="certificate-card certificate-card-secondary" onClick={() => setCertificate(secondaryCertificate)}>
+              <span className="certificate-thumb">
+                <img src={secondaryCertificate.image} alt={t("certificateImageAlt")} loading="lazy" />
+              </span>
+              <span className="certificate-body">
+                <span className="certificate-meta">{secondaryCertificate.date} · {secondaryCertificate.type}</span>
+                <span className="certificate-title">{secondaryCertificate.title}</span>
+                <span className="certificate-description">{secondaryCertificate.organization}</span>
+                <span className="certificate-cta">{t("viewCertificate")} <ArrowUpRight size={15} /></span>
+              </span>
+            </button>
           </div>
+
+          {otherExperience.length > 0 ? (
+            <div className="experience-extra">
+              {otherExperience.map((item) => (
+                <article className="experience-row" key={`${item.organization}-${item.title}`}>
+                  <span className="experience-type"><GraduationCap size={14} /> {item.type}</span>
+                  <h3>{item.organization}</h3>
+                  <p className="experience-role"><BriefcaseBusiness size={14} /> {item.title}</p>
+                  <p>{item.description}</p>
+                </article>
+              ))}
+            </div>
+          ) : null}
         </div>
       </section>
 
-      <CertificateLightbox certificate={certificate} onClose={() => setCertificate(null)} labels={{ brand: t("certificateBrand"), holder: profile.name, close: t("closeCertificate"), note: t("certificateNote") }} />
+      <CertificateLightbox certificate={certificate} onClose={() => setCertificate(null)} labels={{ brand: t("certificateBrand"), holder: profile.name, close: t("closeCertificate"), note: t("certificateNote"), imageAlt: t("certificateImageAlt") }} />
 
       <section className="section section-border" id="contact">
         <div className="container contact-container">

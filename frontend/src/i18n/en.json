@@ -114,7 +114,16 @@
     "certificateBrand": "ROUTE ACADEMY",
     "viewCertificate": "View certificate",
     "closeCertificate": "Close",
-    "certificateNote": "Verified certificate of completion."
+    "certificateNote": "Verified certificate of completion.",
+    "certificateImageAlt": "Route Academy certificate",
+    "certificatePrimaryTitle": "Frontend Development diploma",
+    "certificatePrimaryOrg": "Route Academy",
+    "certificatePrimaryDate": "19 / 3 / 2026",
+    "certificatePrimaryAchievement": "Outstanding Performance — one of the Top Achievers in the Frontend Development diploma",
+    "certificateSecondaryTitle": "Programming Fundamentals diploma",
+    "certificateSecondaryOrg": "Route Academy",
+    "certificateSecondaryDate": "20 / 9 / 2025",
+    "certificateSecondaryNote": "Diploma completed"
   },
   "projects": {
     "home": "Home",

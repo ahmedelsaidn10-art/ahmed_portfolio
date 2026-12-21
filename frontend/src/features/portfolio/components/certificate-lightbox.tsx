@@ -7,11 +7,13 @@ export type CertificateInfo = {
   organization: string;
   description: string;
   type: string;
+  image?: string;
+  date?: string;
 };
 
 /* The certificate lightbox. Native <dialog>, so focus trapping, escape and the backdrop come from the
    browser and no dependency is needed. */
-export function CertificateLightbox({ certificate, onClose, labels }: { certificate: CertificateInfo | null; onClose: () => void; labels: { brand: string; holder: string; close: string; note: string } }) {
+export function CertificateLightbox({ certificate, onClose, labels }: { certificate: CertificateInfo | null; onClose: () => void; labels: { brand: string; holder: string; close: string; note: string; imageAlt: string } }) {
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -26,15 +28,25 @@ export function CertificateLightbox({ certificate, onClose, labels }: { certific
       {certificate ? (
         <div className="certificate-sheet">
           <button type="button" className="certificate-close" onClick={onClose} aria-label={labels.close}>×</button>
-          <div className="certificate-paper">
-            <span className="certificate-preview-brand">{labels.brand}</span>
-            <h2>{certificate.title}</h2>
-            <p className="certificate-org">{certificate.organization}</p>
-            <span className="certificate-divider" aria-hidden="true" />
-            <p className="certificate-holder">{labels.holder}</p>
-            <p className="certificate-note">{certificate.description || labels.note}</p>
-            <p className="certificate-date">{certificate.type}</p>
-          </div>
+          {certificate.image ? (
+            <figure className="certificate-figure">
+              <img src={certificate.image} alt={labels.imageAlt} />
+              <figcaption>
+                <span className="certificate-figure-title">{certificate.title}</span>
+                {certificate.date ? <span className="certificate-figure-date">{certificate.date}</span> : null}
+              </figcaption>
+            </figure>
+          ) : (
+            <div className="certificate-paper">
+              <span className="certificate-preview-brand">{labels.brand}</span>
+              <h2>{certificate.title}</h2>
+              <p className="certificate-org">{certificate.organization}</p>
+              <span className="certificate-divider" aria-hidden="true" />
+              <p className="certificate-holder">{labels.holder}</p>
+              <p className="certificate-note">{certificate.description || labels.note}</p>
+              <p className="certificate-date">{certificate.type}</p>
+            </div>
+          )}
         </div>
       ) : null}
     </dialog>
