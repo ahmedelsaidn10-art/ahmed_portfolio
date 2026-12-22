@@ -143,45 +143,54 @@ html[lang="ar"] .service-desc { line-height: 2; }
 html[data-theme="light"] .service-item:hover .service-title { color: var(--accent-ink); }
 
 /* ── motion layer ──────────────────────────────────────────────────────
-   Scoped to [data-motion="on"], which the scroll-reveal hook sets on <main> in
-   a layout effect (before paint) and only when scripting is available and the
-   visitor has not asked for reduced motion. Without it, everything below is
-   inert and the page is the static layout.
+   The resting state is the finished state. Nothing here hides content: the
+   animation only runs when a trigger class lands, and once it has started a CSS
+   animation always completes on its own. So a missed or throttled observer, an
+   in-app webview or a disabled script can never leave a section invisible - the
+   worst case is that the entrance simply does not play.
 
-   Timings are deliberately short: a section resolves in well under a second,
-   with a small stagger so the sequence still reads. The monogram's column is
-   the trigger and never moves itself; its children are what travel, so the
-   observer always sees a normal, unclipped box. */
-[data-motion="on"] [data-reveal] { opacity: 0; }
-[data-motion="on"] [data-reveal="section"] {
-  transform: translate3d(0, 18px, 0);
-  transition: opacity 520ms var(--ease), transform 520ms var(--ease);
+   The [data-motion] attribute is set by the hook on <main> and is only a scope
+   for these rules; the page is fully readable without it. */
+@keyframes reveal-line {
+  from { opacity: 0; transform: translate3d(0, 24px, 0); }
+  to { opacity: 1; transform: none; }
 }
-[data-motion="on"] [data-reveal="line"] {
-  transform: translate3d(0, 24px, 0);
-  transition: opacity 620ms var(--ease) var(--d, 0ms), transform 620ms var(--ease) var(--d, 0ms);
+@keyframes reveal-section {
+  from { opacity: 0; transform: translate3d(0, 18px, 0); }
+  to { opacity: 1; transform: none; }
 }
-[data-motion="on"] [data-reveal].is-in { opacity: 1; transform: none; }
+@keyframes reveal-mark {
+  from { transform: translate3d(var(--enter-x, 0), 0, 0) scale(.96); }
+  to { transform: none; }
+}
+@keyframes reveal-foot {
+  from { transform: translate3d(var(--enter-x, 0), 0, 0); }
+  to { transform: none; }
+}
+@keyframes reveal-name {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
 
-/* The monogram: the column is the trigger (opacity stays 1), and the glyph and
-   the role caption travel in from the page edge beside it, left in Arabic and
-   mirrored to the right in English, with only a light 4% scale. */
-[data-motion="on"] [data-reveal="mark"] { opacity: 1; }
-[data-motion="on"] [data-reveal="mark"] .about-mark-glyph {
-  transform: translate3d(var(--enter-x, 0), 0, 0) scale(.96);
-  transition: transform 900ms var(--ease) var(--d, 0ms);
+[data-motion="on"] [data-reveal="line"].is-in {
+  animation: reveal-line 620ms var(--ease) var(--d, 0ms) both;
 }
-[data-motion="on"] [data-reveal="mark"] .about-mark-foot {
-  transform: translate3d(var(--enter-x, 0), 0, 0);
-  transition: transform 700ms var(--ease) calc(var(--d, 0ms) + 240ms);
+[data-motion="on"] [data-reveal="section"].is-in {
+  animation: reveal-section 520ms var(--ease) both;
 }
-[data-motion="on"] [data-reveal="mark"] .about-mark-name {
-  opacity: 0;
-  transition: opacity 400ms var(--ease) calc(var(--d, 0ms) + 120ms);
+
+/* The monogram: its column is the trigger (and never moves itself), the glyph
+   and the role caption travel in from the page edge beside it - left in Arabic,
+   mirrored to the right in English - with only a light 4% scale. */
+[data-motion="on"] [data-reveal="mark"].is-in .about-mark-glyph {
+  animation: reveal-mark 900ms var(--ease) var(--d, 0ms) both;
 }
-[data-motion="on"] [data-reveal="mark"].is-in .about-mark-glyph,
-[data-motion="on"] [data-reveal="mark"].is-in .about-mark-foot { transform: none; }
-[data-motion="on"] [data-reveal="mark"].is-in .about-mark-name { opacity: 1; }
+[data-motion="on"] [data-reveal="mark"].is-in .about-mark-foot {
+  animation: reveal-foot 700ms var(--ease) calc(var(--d, 0ms) + 240ms) both;
+}
+[data-motion="on"] [data-reveal="mark"].is-in .about-mark-name {
+  animation: reveal-name 400ms var(--ease) calc(var(--d, 0ms) + 120ms) both;
+}
 
 /* the numerals hold their outline until their row arrives, then fill */
 [data-motion="on"] .service-item .service-num {
@@ -196,10 +205,8 @@ html[data-theme="light"] [data-motion="on"] .service-item.is-in .service-num { c
 #about { overflow: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-motion="on"] [data-reveal] { opacity: 1 !important; transform: none !important; transition: none !important; }
-  [data-motion="on"] [data-reveal="mark"] :is(.about-mark-glyph, .about-mark-foot) { transform: none !important; }
-  [data-motion="on"] [data-reveal="mark"] .about-mark-name { opacity: 1 !important; }
-  [data-motion="on"] .service-item .service-num { color: var(--accent); -webkit-text-stroke-color: transparent; transition: none; }
+  [data-motion="on"] [data-reveal] { animation: none !important; transition: none !important; }
+  [data-motion="on"] .service-item .service-num { color: var(--accent); -webkit-text-stroke-color: transparent; }
 }
 
 /* ── small screens ─────────────────────────────────────────────────── */
