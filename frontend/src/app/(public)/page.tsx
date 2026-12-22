@@ -11,7 +11,6 @@ import {
   Mail,
   Monitor,
   BriefcaseBusiness,
-  Wrench,
   Workflow,
   KeyRound,
   GitBranch,
@@ -23,7 +22,6 @@ import {
   PackageOpen,
   Flame,
   Boxes,
-  Globe2,
   Github,
   Linkedin,
 } from "lucide-react";
@@ -37,7 +35,9 @@ import { useUiPreferences } from "@/providers/ui-preferences-provider";
 import { PageLoadError, PageLoading } from "@/components/shared/data-state";
 import { HeroScene } from "@/features/portfolio/components/hero-scene";
 import { CertificateLightbox, type CertificateInfo } from "@/features/portfolio/components/certificate-lightbox";
+import { useScrollReveal } from "@/features/portfolio/components/use-scroll-reveal";
 import "@/features/portfolio/components/sections-extra.css";
+import "@/features/portfolio/components/sections-phase2.css";
 
 function SectionHeading({ eyebrow, title, description, index }: { eyebrow: string; title: string; description: string; index?: string }) {
   return (
@@ -157,13 +157,11 @@ export default function HomePage() {
       .finally(() => { if (active) setIsLoading(false); });
     return () => { active = false; };
   }, [applyDefaultTheme, locale, reloadKey]);
+  useScrollReveal("page-root", [isLoading, locale]);
   function retryLoading() { setIsLoading(true); setLoadError(false); setReloadKey((key) => key + 1); }
   if (isLoading) return <PageLoading label={stateText("loadingContent")} />;
   if (loadError) return <PageLoadError title={stateText("loadErrorTitle")} description={stateText("loadErrorDescription")} retryLabel={stateText("retry")} onRetry={retryLoading} />;
   const skillGroups = [...new Set(skills.map((skill) => skill.group))];
-  const skillGroupLabel = (group: string) => group === "Frontend Development" ? t("skillFrontend") : group === "Backend Development" ? t("skillBackend") : group === "Databases & ORM" ? t("skillDatabases") : group === "Tools & Technologies" ? t("skillTools") : group;
-  const serviceIcons: Record<string, typeof Monitor> = { web: Monitor, code: Code2, api: Workflow, storage: Database, layers: Layers3, dns: Globe2 };
-  const skillIcons = [Monitor, Code2, Database, Wrench];
   const technologyColors: Record<string, string> = { HTML5: "#f97316", CSS3: "#0e7490", JavaScript: "#a16207", TypeScript: "#2563eb", React: "#0891b2", "Next.js": "currentColor", Tailwind: "#0891b2", "Tailwind CSS": "#0891b2", "Node.js": "#15803d", "Express.js": "currentColor", PostgreSQL: "#4338ca", MongoDB: "#15803d", Prisma: "#4f46e5", Git: "#ea580c", Docker: "#2563eb", Postman: "#ea580c", "VS Code": "#2563eb", Vercel: "currentColor", "REST APIs": "#4338ca", JWT: "#7c3aed", Mongoose: "#b91c1c", GitHub: "currentColor", npm: "#b91c1c" };
 
   const routeExperience = experience.find((item) => /route/i.test(item.organization));
@@ -186,7 +184,7 @@ export default function HomePage() {
   };
 
   return (
-    <main>
+    <main id="page-root">
       <section className="hero" id="home">
         <HeroScene monogram="AE" />
         <div className="container hero-copy">
@@ -217,31 +215,68 @@ export default function HomePage() {
       </section>
 
       <section className="section section-border" id="about">
-        <div className="container about-grid about-grid-reference">
-            <div className="about-copy"><h2>{t("aboutTitle")}</h2><p>{profile.about}</p></div>
-            <div className="about-feature-grid">
-              <article className="focus-card"><span className="feature-icon"><Monitor size={21} /></span><h3>{t("aboutFrontendTitle")}</h3><p>{t("aboutFrontendDescription")}</p></article>
-              <article className="focus-card"><span className="feature-icon"><Code2 size={21} /></span><h3>{t("aboutBackendTitle")}</h3><p>{t("aboutBackendDescription")}</p></article>
-              <article className="focus-card"><span className="feature-icon"><Database size={21} /></span><h3>{t("aboutDatabaseTitle")}</h3><p>{t("aboutDatabaseDescription")}</p></article>
-            </div>
+        <div className="container scene-about">
+          <div className="about-copy">
+            <span className="section-index">{t("indexAbout")}</span>
+            <span className="eyebrow">{t("aboutEyebrow")}</span>
+            <h2>{t("aboutTitle")}</h2>
+            <p className="about-lead">{profile.about}</p>
+            <ul className="focus-list">
+              <li><span className="focus-index">01</span><h3>{t("aboutFrontendTitle")}</h3></li>
+              <li><span className="focus-index">02</span><h3>{t("aboutBackendTitle")}</h3></li>
+              <li><span className="focus-index">03</span><h3>{t("aboutDatabaseTitle")}</h3></li>
+            </ul>
+          </div>
+          <aside className="about-mark" aria-hidden="true">
+            <span className="about-mark-caption about-mark-name">Ahmed Elsayed</span>
+            <span className="about-mark-glyph">AE</span>
+            <span className="about-mark-foot">
+              <i className="about-mark-rule" />
+              <span className="about-mark-caption">Full-Stack Developer</span>
+            </span>
+          </aside>
         </div>
       </section>
 
       <section className="section section-border" id="skills">
-        <div className="container skills-section">
-          <div className="skills-section-head"><div><span className="section-index">{t("indexSkills")}</span><h2>{t("skillsTitle")}</h2><p>{t("skillsDescription")}</p></div></div>
-          <div className="skill-grid-reference">{skillGroups.map((group, index) => { const Icon = skillIcons[index % skillIcons.length]; return <article className="skill-category-card" key={group}><div className="skill-category-title"><Icon size={22} /><h3>{skillGroupLabel(group)}</h3></div><div className="skill-chip-list">{skills.filter((skill) => skill.group === group).map((skill) => <span className="skill-chip" key={skill.name}>{skill.name}</span>)}</div></article>; })}</div>
+        <div className="container">
+          <div className="scene-head">
+            <span className="section-index">{t("indexSkills")}</span>
+            <h2>{t("skillsTitle")}</h2>
+            <p>{t("skillsDescription")}</p>
+          </div>
+          <div className="skill-table">
+            {skillGroups.map((group) => (
+              <div className="skill-row" key={group}>
+                <span className="skill-group">{group}</span>
+                <div className="skill-items">
+                  {skills.filter((skill) => skill.group === group).map((skill) => <span key={skill.name}>{skill.name}</span>)}
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
       <section className="section section-border" id="services">
         <div className="container">
-          <SectionHeading eyebrow={t("servicesEyebrow")} title={t("servicesTitle")} description={t("servicesDescription")} />
-          <div className="service-grid">{services.map((service) => { const Icon = serviceIcons[service.icon] ?? Monitor; return <article className="content-card" key={service.title}>
-              <span className="feature-icon"><Icon size={21} /></span>
-              <h3>{service.title}</h3>
-              <p>{service.description}</p>
-            </article>; })}</div>
+          <div className="scene-head">
+            <span className="section-index">{t("indexServices")}</span>
+            <span className="eyebrow">{t("servicesEyebrow")}</span>
+            <h2>{t("servicesTitle")}</h2>
+            <p>{t("servicesDescription")}</p>
+          </div>
+          <ol className="service-list">
+            {services.map((service, index) => (
+              <li className="service-item" key={service.title}>
+                <span className="service-num">{String(index + 1).padStart(2, "0")}</span>
+                <div>
+                  <h3 className="service-title">{service.title}</h3>
+                  <p className="service-desc">{service.description}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 

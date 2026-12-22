@@ -1,0 +1,227 @@
+/* Phase 2 of the redesign: one scene per section for About, Skills and Services.
+   Approved from the standalone preview on 22 Dec 2026. Tokens, fonts and the
+   section rhythm all come from globals.css; nothing here introduces a colour,
+   a font or a dependency of its own. */
+
+/* ── shared scene head ─────────────────────────────────────────────── */
+.scene-head { max-width: 760px; margin-bottom: clamp(36px, 4.4vw, 60px); }
+.scene-head .section-index { margin-bottom: 14px; }
+.scene-head .eyebrow { margin-bottom: 0; }
+.scene-head h2 { margin: 14px 0 12px; font-size: clamp(30px, 4vw, 46px); line-height: 1.14; letter-spacing: -.04em; }
+html[lang="ar"] .scene-head h2 { line-height: 1.28; }
+.scene-head p { max-width: 62ch; margin: 0; color: var(--muted); font-size: 15.5px; line-height: 1.85; }
+
+/* ── 01 · About: the text on one side, the monogram on the other ───── */
+.scene-about {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  align-items: start;
+  gap: clamp(40px, 7vw, 120px);
+}
+.about-copy .section-index { margin-bottom: 14px; }
+.about-copy h2 { margin: 16px 0 0; font-size: clamp(34px, 4.4vw, 58px); line-height: 1.1; letter-spacing: -.045em; }
+html[lang="ar"] .about-copy h2 { line-height: 1.26; }
+.about-lead {
+  margin: clamp(22px, 2.4vw, 30px) 0 0;
+  max-width: 56ch;
+  color: var(--muted);
+  font-size: clamp(16px, 1.35vw, 19px);
+  line-height: 1.95;
+}
+html[lang="ar"] .about-lead { line-height: 2.1; }
+
+.focus-list { list-style: none; margin: clamp(34px, 4.4vw, 56px) 0 0; padding: 0; }
+.focus-list li {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+  padding-block: clamp(15px, 1.6vw, 20px);
+  border-top: 1px solid var(--border);
+}
+.focus-list li:last-child { border-bottom: 1px solid var(--border); }
+.focus-index {
+  color: var(--accent);
+  font-family: var(--font-mono), Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: .18em;
+}
+html[data-theme="light"] .focus-index { color: var(--accent-ink); }
+.focus-list h3 { margin: 0; font-size: clamp(17px, 1.6vw, 21px); line-height: 1.35; letter-spacing: -.01em; }
+
+.about-mark {
+  display: flex;
+  min-height: clamp(340px, 36vw, 500px);
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(22px, 3vw, 34px);
+  padding-inline-start: clamp(20px, 3vw, 44px);
+  border-inline-start: 1px solid var(--border);
+}
+.about-mark-caption {
+  color: var(--muted);
+  font-family: var(--font-mono), Consolas, monospace;
+  font-size: 10px;
+  letter-spacing: .24em;
+  text-transform: uppercase;
+  line-height: 1.6;
+}
+.about-mark-glyph {
+  color: var(--accent);
+  font-family: var(--font-display), Arial, sans-serif;
+  font-size: clamp(120px, 17vw, 250px);
+  font-weight: 800;
+  line-height: .78;
+  letter-spacing: -.055em;
+}
+html[data-theme="light"] .about-mark-glyph { color: var(--accent-ink); }
+.about-mark-foot { display: flex; flex-direction: column; gap: 14px; }
+.about-mark-rule { display: block; width: 64px; height: 1px; background: var(--accent); opacity: .65; }
+html[data-theme="light"] .about-mark-rule { background-color: var(--accent-ink); }
+
+/* ── 02 · Skills: an editorial table, one row per group ────────────── */
+.skill-table { border-top: 1px solid var(--border); }
+.skill-row {
+  display: grid;
+  grid-template-columns: minmax(170px, 240px) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(24px, 4vw, 72px);
+  padding-block: clamp(26px, 3.2vw, 44px);
+  border-bottom: 1px solid var(--border);
+}
+.skill-group {
+  padding-top: 10px;
+  color: var(--accent);
+  font-family: var(--font-mono), Consolas, monospace;
+  font-size: 10.5px;
+  letter-spacing: .26em;
+  text-transform: uppercase;
+  line-height: 1.75;
+}
+html[data-theme="light"] .skill-group { color: var(--accent-ink); }
+.skill-items {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: clamp(26px, 3vw, 54px);
+  row-gap: clamp(10px, 1.1vw, 16px);
+  color: var(--foreground);
+  font-family: var(--font-display), Arial, sans-serif;
+  font-size: clamp(18px, 1.9vw, 25px);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -.015em;
+}
+.skill-items span { transition: color var(--dur-ui) var(--ease); }
+.skill-items span:hover { color: var(--accent); }
+html[data-theme="light"] .skill-items span:hover { color: var(--accent-ink); }
+
+/* ── 03 · Services: a numbered list, two lines per service ─────────── */
+.service-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
+.service-item {
+  display: grid;
+  grid-template-columns: clamp(70px, 8vw, 120px) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(20px, 3.2vw, 56px);
+  padding-block: clamp(30px, 3.6vw, 52px);
+  border-bottom: 1px solid var(--border);
+}
+.service-num {
+  color: transparent;
+  font-family: var(--font-mono), Consolas, monospace;
+  font-size: clamp(34px, 4.4vw, 58px);
+  line-height: 1;
+  letter-spacing: -.02em;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--label) 88%, transparent);
+  transition: color var(--dur-ui) var(--ease), -webkit-text-stroke-color var(--dur-ui) var(--ease);
+}
+.service-item:hover .service-num { color: var(--accent); -webkit-text-stroke-color: transparent; }
+html[data-theme="light"] .service-item:hover .service-num { color: var(--accent-ink); }
+.service-title { margin: 0; font-size: clamp(21px, 2.4vw, 30px); line-height: 1.22; letter-spacing: -.025em; }
+.service-desc { margin-top: 11px; max-width: 64ch; color: var(--muted); font-size: 15px; line-height: 1.85; }
+html[lang="ar"] .service-desc { line-height: 2; }
+.service-item:hover .service-title { color: var(--accent); }
+html[data-theme="light"] .service-item:hover .service-title { color: var(--accent-ink); }
+
+/* ── motion layer ──────────────────────────────────────────────────────
+   Scoped to [data-motion="on"], which the scroll-reveal hook sets on <main>
+   in a layout effect (before paint) and only when scripting is available and
+   the visitor has not asked for reduced motion. Without it, everything below
+   is inert and the page is the static layout. */
+[data-motion="on"] [data-reveal] { opacity: 0; }
+[data-motion="on"] [data-reveal="section"] {
+  transform: translate3d(0, 24px, 0);
+  transition: opacity 900ms var(--ease), transform 900ms var(--ease);
+}
+[data-motion="on"] [data-reveal="line"] {
+  transform: translate3d(0, 34px, 0);
+  transition: opacity 1000ms var(--ease) var(--d, 0ms), transform 1000ms var(--ease) var(--d, 0ms);
+}
+/* The monogram travels in laterally from the page edge beside its column: it
+   starts a full column width plus the gutter outside, so none of it is visible
+   at t=0, and the horizontal travel is the whole gesture. The scale is only a
+   light 4% so it does not read as a fade. Arabic enters from the left edge,
+   English from the right (mirrored). */
+[data-motion="on"] [data-reveal="mark"] {
+  opacity: 1;
+  transform: translate3d(var(--enter-x, 0), 0, 0) scale(.96);
+  transition: transform 1600ms var(--ease) var(--d, 0ms);
+}
+[data-motion="on"] [data-reveal="mark-foot"] {
+  opacity: 1;
+  transform: translate3d(var(--enter-x, 0), 0, 0);
+  transition: transform 1200ms var(--ease) var(--d, 0ms);
+}
+html[dir="rtl"] [data-motion="on"] :is([data-reveal="mark"], [data-reveal="mark-foot"]) { --enter-x: calc(-100% - 120px); }
+html[dir="ltr"] [data-motion="on"] :is([data-reveal="mark"], [data-reveal="mark-foot"]) { --enter-x: calc(100% + 120px); }
+[data-motion="on"] [data-reveal].is-in { opacity: 1; transform: none; }
+
+/* the section clips the monogram until it has travelled in, so nothing hangs
+   outside the page and no horizontal scroll appears on a phone */
+#about { overflow: hidden; }
+
+/* the numerals hold their outline until their row arrives, then fill */
+[data-motion="on"] .service-item .service-num {
+  transition: color 900ms var(--ease) calc(var(--d, 0ms) + 420ms),
+              -webkit-text-stroke-color 900ms var(--ease) calc(var(--d, 0ms) + 420ms);
+}
+[data-motion="on"] .service-item.is-in .service-num { color: var(--accent); -webkit-text-stroke-color: transparent; }
+html[data-theme="light"] [data-motion="on"] .service-item.is-in .service-num { color: var(--accent-ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-motion="on"] [data-reveal] { opacity: 1 !important; transform: none !important; transition: none !important; }
+  [data-motion="on"] .service-item .service-num { color: var(--accent); -webkit-text-stroke-color: transparent; transition: none; }
+}
+
+/* ── small screens ─────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .scene-about { grid-template-columns: 1fr; gap: clamp(30px, 6vw, 44px); }
+  .about-mark {
+    order: -1;
+    min-height: 0;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding-inline-start: 0;
+    padding-block: clamp(18px, 3vw, 26px);
+    border-inline-start: 0;
+    border-block: 1px solid var(--border);
+  }
+  .about-mark-glyph { font-size: clamp(84px, 20vw, 130px); line-height: .8; }
+  .about-mark-foot { flex-direction: row; align-items: center; gap: 12px; }
+  .about-mark-caption:first-child { display: none; }
+  .about-mark-rule { width: 34px; }
+  .skill-row { grid-template-columns: 1fr; gap: 14px; }
+  .skill-group { padding-top: 0; }
+}
+
+@media (max-width: 640px) {
+  .about-lead { font-size: 16px; }
+  .focus-list li { grid-template-columns: 44px minmax(0, 1fr); gap: 12px; }
+  .focus-index { font-size: 10px; }
+  .skill-items { font-size: 17px; column-gap: 22px; row-gap: 10px; }
+  .service-item { grid-template-columns: 1fr; gap: 12px; padding-block: 26px; }
+  .service-num { font-size: 30px; }
+  .service-title { font-size: 20px; }
+  .service-desc { margin-top: 8px; font-size: 14.5px; }
+}
