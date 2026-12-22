@@ -41,8 +41,21 @@ export function useScrollReveal(rootId: string, deps: readonly unknown[] = []) {
     if (!("IntersectionObserver" in window)) return;
 
     const targets: HTMLElement[] = [];
+    const rtl = document.documentElement.dir === "rtl";
     REVEAL_SPECS.forEach((spec) => {
       root.querySelectorAll<HTMLElement>(spec.selector).forEach((element, index) => {
+        /* The monogram and its caption enter laterally. The distance is measured
+           from the resting box so the element starts fully past the page edge it
+           enters from, whatever the viewport is: left edge in Arabic, mirrored to
+           the right edge in English. Measuring beats a fixed offset, which would
+           leave a wide element half visible on a narrow screen. */
+        if (spec.kind === "mark" || spec.kind === "mark-foot") {
+          const rect = element.getBoundingClientRect();
+          const distance = rtl
+            ? rect.left + rect.width + 24
+            : window.innerWidth - rect.right + rect.width + 24;
+          element.style.setProperty("--enter-x", `${rtl ? -distance : distance}px`);
+        }
         element.setAttribute("data-reveal", spec.kind);
         element.style.setProperty("--d", `${spec.base + index * spec.stagger}ms`);
         targets.push(element);
@@ -68,6 +81,7 @@ export function useScrollReveal(rootId: string, deps: readonly unknown[] = []) {
         element.classList.remove("is-in");
         element.removeAttribute("data-reveal");
         element.style.removeProperty("--d");
+        element.style.removeProperty("--enter-x");
       });
     };
   }, deps);

@@ -171,8 +171,9 @@ html[data-theme="light"] .service-item:hover .service-title { color: var(--accen
   transform: translate3d(var(--enter-x, 0), 0, 0);
   transition: transform 1200ms var(--ease) var(--d, 0ms);
 }
-html[dir="rtl"] [data-motion="on"] :is([data-reveal="mark"], [data-reveal="mark-foot"]) { --enter-x: calc(-100% - 120px); }
-html[dir="ltr"] [data-motion="on"] :is([data-reveal="mark"], [data-reveal="mark-foot"]) { --enter-x: calc(100% + 120px); }
+/* fallback only: the hook measures the real distance and sets --enter-x inline */
+html[dir="rtl"] [data-motion="on"] :is([data-reveal="mark"], [data-reveal="mark-foot"]) { --enter-x: calc(-100% - 100vw); }
+html[dir="ltr"] [data-motion="on"] :is([data-reveal="mark"], [data-reveal="mark-foot"]) { --enter-x: calc(100% + 100vw); }
 [data-motion="on"] [data-reveal].is-in { opacity: 1; transform: none; }
 
 /* the section clips the monogram until it has travelled in, so nothing hangs
