@@ -92,6 +92,11 @@ export function useScrollReveal(rootId: string, deps: readonly unknown[] = []) {
     }, { threshold: 0.08, rootMargin: "0px 0px -5% 0px" });
     targets.forEach((element) => observer.observe(element));
 
+    /* Reveal whatever is already in view before the first paint, so an element
+       that is on screen never shows for a moment and then blinks back to its
+       from-state when a late callback arrives. */
+    sweep();
+
     let frame = 0;
     const onScroll = () => {
       if (frame) return;
@@ -99,7 +104,7 @@ export function useScrollReveal(rootId: string, deps: readonly unknown[] = []) {
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
-    const firstSweep = window.setTimeout(sweep, 120);
+    const firstSweep = window.setTimeout(sweep, 60);
     const lateSweep = window.setTimeout(sweep, 1200);
 
     return () => {
