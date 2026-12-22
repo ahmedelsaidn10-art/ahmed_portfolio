@@ -2,32 +2,39 @@
 
 import { useEffect, useLayoutEffect } from "react";
 
-/* Scroll-reveal for the phase 2 sections. No library, no dependency: a layout
-   effect (so the hidden state lands before the first paint, no flash) marks the
-   targets, then an IntersectionObserver adds .is-in once each one enters.
+/* Scroll-reveal for the phase 2 sections. No library, no dependency.
+
+   Two rules keep this safe on a phone:
+   1. The observer watches elements that are never themselves transformed or
+      clipped out of view. The monogram's column is the trigger and its children
+      are what move, because an element parked outside an overflow:hidden
+      ancestor can never intersect and would stay hidden for ever.
+   2. Geometry is the ground truth. IntersectionObserver is the fast path, and a
+      passive scroll/resize sweep plus a first-paint and a one-off late sweep
+      reveal anything that is in view, so a missed callback cannot leave content
+      invisible.
+
    The [data-motion] attribute is the only switch the CSS reads, and it is never
    set when scripting is unavailable or the visitor asked for reduced motion, so
    the page falls back to the static layout. */
 
-type RevealKind = "section" | "line" | "mark" | "mark-foot";
+type RevealKind = "section" | "line" | "mark";
 
 type RevealSpec = { selector: string; kind: RevealKind; base: number; stagger: number };
 
 const REVEAL_SPECS: RevealSpec[] = [
-  { selector: "#about .section-index", kind: "line", base: 100, stagger: 0 },
-  { selector: "#about .eyebrow", kind: "line", base: 100, stagger: 0 },
-  { selector: "#about h2", kind: "line", base: 260, stagger: 0 },
-  { selector: "#about .about-lead", kind: "line", base: 460, stagger: 0 },
-  { selector: "#about .focus-list li", kind: "line", base: 660, stagger: 180 },
-  { selector: "#about .about-mark-name", kind: "line", base: 180, stagger: 0 },
-  { selector: "#about .about-mark-glyph", kind: "mark", base: 120, stagger: 0 },
-  { selector: "#about .about-mark-foot", kind: "mark-foot", base: 460, stagger: 0 },
+  { selector: "#about .section-index", kind: "line", base: 60, stagger: 0 },
+  { selector: "#about .eyebrow", kind: "line", base: 60, stagger: 0 },
+  { selector: "#about h2", kind: "line", base: 140, stagger: 0 },
+  { selector: "#about .about-lead", kind: "line", base: 220, stagger: 0 },
+  { selector: "#about .focus-list li", kind: "line", base: 300, stagger: 90 },
+  { selector: "#about .about-mark", kind: "mark", base: 40, stagger: 0 },
   { selector: "#skills .container", kind: "section", base: 0, stagger: 0 },
-  { selector: "#skills .scene-head", kind: "line", base: 140, stagger: 0 },
-  { selector: "#skills .skill-row", kind: "line", base: 260, stagger: 160 },
+  { selector: "#skills .scene-head", kind: "line", base: 60, stagger: 0 },
+  { selector: "#skills .skill-row", kind: "line", base: 120, stagger: 80 },
   { selector: "#services .container", kind: "section", base: 0, stagger: 0 },
-  { selector: "#services .scene-head", kind: "line", base: 140, stagger: 0 },
-  { selector: "#services .service-item", kind: "line", base: 260, stagger: 180 },
+  { selector: "#services .scene-head", kind: "line", base: 60, stagger: 0 },
+  { selector: "#services .service-item", kind: "line", base: 120, stagger: 90 },
 ];
 
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -44,16 +51,15 @@ export function useScrollReveal(rootId: string, deps: readonly unknown[] = []) {
     const rtl = document.documentElement.dir === "rtl";
     REVEAL_SPECS.forEach((spec) => {
       root.querySelectorAll<HTMLElement>(spec.selector).forEach((element, index) => {
-        /* The monogram and its caption enter laterally. The distance is measured
-           from the resting box so the element starts fully past the page edge it
-           enters from, whatever the viewport is: left edge in Arabic, mirrored to
-           the right edge in English. Measuring beats a fixed offset, which would
-           leave a wide element half visible on a narrow screen. */
-        if (spec.kind === "mark" || spec.kind === "mark-foot") {
+        /* The monogram enters laterally. The distance is measured on the column
+           itself, so every child of it (they are all narrower than the column)
+           starts fully past the page edge it enters from: left in Arabic,
+           mirrored to the right in English. */
+        if (spec.kind === "mark") {
           const rect = element.getBoundingClientRect();
           const distance = rtl
             ? rect.left + rect.width + 24
-            : window.innerWidth - rect.right + rect.width + 24;
+            : window.innerWidth - rect.left + 24;
           element.style.setProperty("--enter-x", `${rtl ? -distance : distance}px`);
         }
         element.setAttribute("data-reveal", spec.kind);
@@ -64,18 +70,45 @@ export function useScrollReveal(rootId: string, deps: readonly unknown[] = []) {
     if (targets.length === 0) return;
     root.setAttribute("data-motion", "on");
 
+    const reveal = (element: HTMLElement) => {
+      if (!element.classList.contains("is-in")) element.classList.add("is-in");
+    };
+    const inView = (element: HTMLElement) => {
+      const rect = element.getBoundingClientRect();
+      return rect.top < window.innerHeight * 0.94 && rect.bottom > 0;
+    };
+    const sweep = () => {
+      targets.forEach((element) => {
+        if (!element.classList.contains("is-in") && inView(element)) reveal(element);
+      });
+    };
+
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
-        entry.target.classList.add("is-in");
+        reveal(entry.target as HTMLElement);
         observer.unobserve(entry.target);
       });
-    }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
-
+    }, { threshold: 0.08, rootMargin: "0px 0px -5% 0px" });
     targets.forEach((element) => observer.observe(element));
+
+    let frame = 0;
+    const onScroll = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => { frame = 0; sweep(); });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    const firstSweep = window.setTimeout(sweep, 120);
+    const lateSweep = window.setTimeout(sweep, 1200);
 
     return () => {
       observer.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+      window.clearTimeout(firstSweep);
+      window.clearTimeout(lateSweep);
       root.removeAttribute("data-motion");
       targets.forEach((element) => {
         element.classList.remove("is-in");

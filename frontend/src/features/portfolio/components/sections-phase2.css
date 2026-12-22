@@ -143,53 +143,62 @@ html[lang="ar"] .service-desc { line-height: 2; }
 html[data-theme="light"] .service-item:hover .service-title { color: var(--accent-ink); }
 
 /* ── motion layer ──────────────────────────────────────────────────────
-   Scoped to [data-motion="on"], which the scroll-reveal hook sets on <main>
-   in a layout effect (before paint) and only when scripting is available and
-   the visitor has not asked for reduced motion. Without it, everything below
-   is inert and the page is the static layout. */
+   Scoped to [data-motion="on"], which the scroll-reveal hook sets on <main> in
+   a layout effect (before paint) and only when scripting is available and the
+   visitor has not asked for reduced motion. Without it, everything below is
+   inert and the page is the static layout.
+
+   Timings are deliberately short: a section resolves in well under a second,
+   with a small stagger so the sequence still reads. The monogram's column is
+   the trigger and never moves itself; its children are what travel, so the
+   observer always sees a normal, unclipped box. */
 [data-motion="on"] [data-reveal] { opacity: 0; }
 [data-motion="on"] [data-reveal="section"] {
-  transform: translate3d(0, 24px, 0);
-  transition: opacity 900ms var(--ease), transform 900ms var(--ease);
+  transform: translate3d(0, 18px, 0);
+  transition: opacity 520ms var(--ease), transform 520ms var(--ease);
 }
 [data-motion="on"] [data-reveal="line"] {
-  transform: translate3d(0, 34px, 0);
-  transition: opacity 1000ms var(--ease) var(--d, 0ms), transform 1000ms var(--ease) var(--d, 0ms);
+  transform: translate3d(0, 24px, 0);
+  transition: opacity 620ms var(--ease) var(--d, 0ms), transform 620ms var(--ease) var(--d, 0ms);
 }
-/* The monogram travels in laterally from the page edge beside its column: it
-   starts a full column width plus the gutter outside, so none of it is visible
-   at t=0, and the horizontal travel is the whole gesture. The scale is only a
-   light 4% so it does not read as a fade. Arabic enters from the left edge,
-   English from the right (mirrored). */
-[data-motion="on"] [data-reveal="mark"] {
-  opacity: 1;
-  transform: translate3d(var(--enter-x, 0), 0, 0) scale(.96);
-  transition: transform 1600ms var(--ease) var(--d, 0ms);
-}
-[data-motion="on"] [data-reveal="mark-foot"] {
-  opacity: 1;
-  transform: translate3d(var(--enter-x, 0), 0, 0);
-  transition: transform 1200ms var(--ease) var(--d, 0ms);
-}
-/* fallback only: the hook measures the real distance and sets --enter-x inline */
-html[dir="rtl"] [data-motion="on"] :is([data-reveal="mark"], [data-reveal="mark-foot"]) { --enter-x: calc(-100% - 100vw); }
-html[dir="ltr"] [data-motion="on"] :is([data-reveal="mark"], [data-reveal="mark-foot"]) { --enter-x: calc(100% + 100vw); }
 [data-motion="on"] [data-reveal].is-in { opacity: 1; transform: none; }
+
+/* The monogram: the column is the trigger (opacity stays 1), and the glyph and
+   the role caption travel in from the page edge beside it, left in Arabic and
+   mirrored to the right in English, with only a light 4% scale. */
+[data-motion="on"] [data-reveal="mark"] { opacity: 1; }
+[data-motion="on"] [data-reveal="mark"] .about-mark-glyph {
+  transform: translate3d(var(--enter-x, 0), 0, 0) scale(.96);
+  transition: transform 900ms var(--ease) var(--d, 0ms);
+}
+[data-motion="on"] [data-reveal="mark"] .about-mark-foot {
+  transform: translate3d(var(--enter-x, 0), 0, 0);
+  transition: transform 700ms var(--ease) calc(var(--d, 0ms) + 240ms);
+}
+[data-motion="on"] [data-reveal="mark"] .about-mark-name {
+  opacity: 0;
+  transition: opacity 400ms var(--ease) calc(var(--d, 0ms) + 120ms);
+}
+[data-motion="on"] [data-reveal="mark"].is-in .about-mark-glyph,
+[data-motion="on"] [data-reveal="mark"].is-in .about-mark-foot { transform: none; }
+[data-motion="on"] [data-reveal="mark"].is-in .about-mark-name { opacity: 1; }
+
+/* the numerals hold their outline until their row arrives, then fill */
+[data-motion="on"] .service-item .service-num {
+  transition: color 500ms var(--ease) calc(var(--d, 0ms) + 200ms),
+              -webkit-text-stroke-color 500ms var(--ease) calc(var(--d, 0ms) + 200ms);
+}
+[data-motion="on"] .service-item.is-in .service-num { color: var(--accent); -webkit-text-stroke-color: transparent; }
+html[data-theme="light"] [data-motion="on"] .service-item.is-in .service-num { color: var(--accent-ink); }
 
 /* the section clips the monogram until it has travelled in, so nothing hangs
    outside the page and no horizontal scroll appears on a phone */
 #about { overflow: hidden; }
 
-/* the numerals hold their outline until their row arrives, then fill */
-[data-motion="on"] .service-item .service-num {
-  transition: color 900ms var(--ease) calc(var(--d, 0ms) + 420ms),
-              -webkit-text-stroke-color 900ms var(--ease) calc(var(--d, 0ms) + 420ms);
-}
-[data-motion="on"] .service-item.is-in .service-num { color: var(--accent); -webkit-text-stroke-color: transparent; }
-html[data-theme="light"] [data-motion="on"] .service-item.is-in .service-num { color: var(--accent-ink); }
-
 @media (prefers-reduced-motion: reduce) {
   [data-motion="on"] [data-reveal] { opacity: 1 !important; transform: none !important; transition: none !important; }
+  [data-motion="on"] [data-reveal="mark"] :is(.about-mark-glyph, .about-mark-foot) { transform: none !important; }
+  [data-motion="on"] [data-reveal="mark"] .about-mark-name { opacity: 1 !important; }
   [data-motion="on"] .service-item .service-num { color: var(--accent); -webkit-text-stroke-color: transparent; transition: none; }
 }
 
