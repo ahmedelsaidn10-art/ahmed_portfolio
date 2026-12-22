@@ -5,7 +5,7 @@
 
 /* ── shared scene head ─────────────────────────────────────────────── */
 .scene-head { max-width: 760px; margin-bottom: clamp(36px, 4.4vw, 60px); }
-.scene-head .section-index { margin-bottom: 14px; }
+.scene-head .section-index { display: flex; width: fit-content; margin-bottom: 14px; }
 .scene-head .eyebrow { margin-bottom: 0; }
 .scene-head h2 { margin: 14px 0 12px; font-size: clamp(30px, 4vw, 46px); line-height: 1.14; letter-spacing: -.04em; }
 html[lang="ar"] .scene-head h2 { line-height: 1.28; }
@@ -18,7 +18,7 @@ html[lang="ar"] .scene-head h2 { line-height: 1.28; }
   align-items: start;
   gap: clamp(40px, 7vw, 120px);
 }
-.about-copy .section-index { margin-bottom: 14px; }
+.about-copy .section-index { display: flex; width: fit-content; margin-bottom: 14px; }
 .about-copy h2 { margin: 16px 0 0; font-size: clamp(34px, 4.4vw, 58px); line-height: 1.1; letter-spacing: -.045em; }
 html[lang="ar"] .about-copy h2 { line-height: 1.26; }
 .about-lead {
