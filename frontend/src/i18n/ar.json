@@ -16,7 +16,7 @@
   "footer": {
     "description": "مطور ويب متكامل أبني منتجات رقمية حديثة وقابلة للتوسع.",
     "socialLinks": "روابط التواصل الاجتماعي",
-    "copyright": "© 2026. جميع الحقوق محفوظة.",
+    "copyright": "جميع الحقوق محفوظة.",
     "ctaLine": "يلا نبني حاجة",
     "navTitle": "تنقل",
     "socialTitle": "تواصل",
@@ -65,7 +65,7 @@
     "serviceDescription": "إنشاء واجهات مستخدم سريعة وسهلة الوصول ومتجاوبة باستخدام React وNext.js وأدوات CSS الحديثة.",
     "featuredEyebrow": "أعمال مختارة",
     "featuredTitle": "مشاريع مميزة",
-    "featuredDescription": "معاينة لمشروع من ملف أعمالي.",
+    "featuredDescription": "نماذج مختارة توضح كيف تتحول الأفكار إلى منتجات رقمية عملية ومدروسة.",
     "viewAll": "عرض كل المشاريع",
     "experienceEyebrow": "رحلة التعلم",
     "experienceTitle": "الخبرات والتعليم",
@@ -111,7 +111,7 @@
     "indexSkills": "02 / المهارات",
     "indexServices": "03 / الخدمات",
     "indexProjects": "04 / المشاريع",
-    "indexCertificates": "05 / الشهادات",
+    "indexCertificates": "05 / الخبرات والتعليم",
     "statement": "فكرة ← كود ← منتج شغال",
     "certificateBrand": "ROUTE ACADEMY",
     "viewCertificate": "اعرض الشهادة",
@@ -125,7 +125,9 @@
     "certificateSecondaryTitle": "دبلومة أساسيات البرمجة",
     "certificateSecondaryOrg": "أكاديمية Route",
     "certificateSecondaryDate": "20 / 9 / 2025",
-    "certificateSecondaryNote": "إتمام الدبلومة بنجاح"
+    "certificateSecondaryNote": "إتمام الدبلومة بنجاح",
+    "education": "التعليم",
+    "experience": "الخبرات"
   },
   "projects": {
     "home": "الرئيسية",

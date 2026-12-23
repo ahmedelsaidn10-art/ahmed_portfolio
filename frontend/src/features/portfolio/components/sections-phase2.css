@@ -111,9 +111,17 @@ html[data-theme="light"] .skill-group { color: var(--accent-ink); }
   line-height: 1.25;
   letter-spacing: -.015em;
 }
-.skill-items span { transition: color var(--dur-ui) var(--ease); }
+.skill-items span { display: inline-block; transition: color var(--dur-ui) var(--ease), text-shadow var(--dur-ui) var(--ease); transform-origin: center bottom; }
 .skill-items span:hover { color: var(--accent); }
 html[data-theme="light"] .skill-items span:hover { color: var(--accent-ink); }
+@keyframes skill-word-arrive {
+  0% { opacity: .35; filter: blur(5px); transform: translate3d(0, 12px, 0) rotateX(-18deg); text-shadow: 0 0 28px var(--accent); }
+  72% { opacity: 1; filter: blur(0); transform: translate3d(0, -2px, 0) rotateX(2deg); text-shadow: 0 0 16px color-mix(in srgb, var(--accent) 58%, transparent); }
+  100% { opacity: 1; filter: none; transform: none; text-shadow: none; }
+}
+[data-motion="on"] .skill-row.is-in .skill-items span {
+  animation: skill-word-arrive 560ms var(--ease) calc(var(--d, 0ms) + var(--word-delay, 0ms)) both;
+}
 
 /* ── 03 · Services: a numbered list, two lines per service ─────────── */
 .service-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
@@ -206,6 +214,7 @@ html[data-theme="light"] [data-motion="on"] .service-item.is-in .service-num { c
 
 @media (prefers-reduced-motion: reduce) {
   [data-motion="on"] [data-reveal] { animation: none !important; transition: none !important; }
+  [data-motion="on"] .skill-row.is-in .skill-items span { animation: none !important; }
   [data-motion="on"] .service-item .service-num { color: var(--accent); -webkit-text-stroke-color: transparent; }
 }
 

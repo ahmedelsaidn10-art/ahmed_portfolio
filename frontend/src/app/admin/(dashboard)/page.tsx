@@ -21,7 +21,7 @@ export default function AdminDashboardPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
-  useEffect(() => { let active = true; Promise.all([apiRequest<{ data: DashboardData }>("admin/dashboard"), projectsApi.list()]).then(([result, items]) => { if (!active) return; setDashboard(result.data); setProjects(items.map(toPortfolioProject)); }).catch(() => { if (active) setLoadError(true); }).finally(() => { if (active) setIsLoading(false); }); return () => { active = false; }; }, [reloadKey]);
+  useEffect(() => { let active = true; Promise.all([apiRequest<{ data: DashboardData }>("admin/dashboard"), projectsApi.list()]).then(([result, items]) => { if (!active) return; setDashboard(result.data); setProjects(items.map((item) => toPortfolioProject(item))); }).catch(() => { if (active) setLoadError(true); }).finally(() => { if (active) setIsLoading(false); }); return () => { active = false; }; }, [reloadKey]);
   function retryLoading() { setIsLoading(true); setLoadError(false); setReloadKey((key) => key + 1); }
   if (isLoading) return <PageLoading label={stateText("loadingDashboard")} />;
   if (loadError) return <PageLoadError title={stateText("loadErrorTitle")} description={stateText("loadErrorDescription")} retryLabel={stateText("retry")} onRetry={retryLoading} />;

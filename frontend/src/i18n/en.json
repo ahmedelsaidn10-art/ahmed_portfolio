@@ -16,7 +16,7 @@
   "footer": {
     "description": "Full-Stack Web Developer building modern, scalable digital products.",
     "socialLinks": "Social links",
-    "copyright": "© 2026. All rights reserved.",
+    "copyright": "All rights reserved.",
     "ctaLine": "Let's build something",
     "navTitle": "Navigate",
     "socialTitle": "Elsewhere",
@@ -65,7 +65,7 @@
     "serviceDescription": "Crafting fast, accessible, and responsive user interfaces with React, Next.js, and modern CSS systems.",
     "featuredEyebrow": "Selected work",
     "featuredTitle": "Featured Projects",
-    "featuredDescription": "A project preview from my portfolio.",
+    "featuredDescription": "Selected projects shaped by clear thinking, careful engineering, and attention to detail.",
     "viewAll": "View All Projects",
     "experienceEyebrow": "Learning journey",
     "experienceTitle": "Experience & Education",
@@ -111,7 +111,7 @@
     "indexSkills": "02 / SKILLS",
     "indexServices": "03 / SERVICES",
     "indexProjects": "04 / PROJECTS",
-    "indexCertificates": "05 / CERTIFICATES",
+    "indexCertificates": "05 / EXPERIENCE & EDUCATION",
     "statement": "IDEA → CODE → WORKING PRODUCT",
     "certificateBrand": "ROUTE ACADEMY",
     "viewCertificate": "View certificate",
@@ -125,7 +125,9 @@
     "certificateSecondaryTitle": "Programming Fundamentals diploma",
     "certificateSecondaryOrg": "Route Academy",
     "certificateSecondaryDate": "20 / 9 / 2025",
-    "certificateSecondaryNote": "Diploma completed"
+    "certificateSecondaryNote": "Diploma completed",
+    "education": "Education",
+    "experience": "Experience"
   },
   "projects": {
     "home": "Home",

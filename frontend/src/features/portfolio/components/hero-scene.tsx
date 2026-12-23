@@ -26,7 +26,10 @@ export function HeroScene({ monogram }: { monogram: string }) {
       </svg>
       <div className="hero-slab">
         <div className="hero-slab-inner">
-          <div className="hero-monogram">{monogram}</div>
+          <div className="hero-monogram" dir="ltr">
+            <span className="hero-monogram-part hero-monogram-part-start">{monogram.slice(0, 1)}</span>
+            <span className="hero-monogram-part hero-monogram-part-end">{monogram.slice(1)}</span>
+          </div>
           <span className="hero-slab-rule" />
           <span className="hero-slab-name">AHMED ELSAYED</span>
           <span className="hero-slab-role">FULL-STACK DEVELOPER</span>

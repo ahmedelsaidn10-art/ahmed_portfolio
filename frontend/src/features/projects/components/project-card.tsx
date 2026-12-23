@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl";
 
 type PortfolioProject = { slug: string; shortTitle: string; category: string; featured: boolean; cover: string; summary: string; technologies: string[]; demoUrl: string; repositoryUrl: string };
 
-export function ProjectCard({ project }: { project: PortfolioProject }) {
+export function ProjectCard({ project, projectNumber }: { project: PortfolioProject; projectNumber?: number }) {
   const t = useTranslations("projectCard");
   return (
     <article className="project-card">
@@ -26,7 +26,7 @@ export function ProjectCard({ project }: { project: PortfolioProject }) {
           <span className="project-category">{project.category}</span>
           {project.featured && <span className="project-featured"><Star size={12} fill="currentColor" /> {t("featured")}</span>}
         </div>
-        <div className="project-card-copy"><h3>{project.shortTitle}</h3><p>{project.summary}</p></div>
+        <div className="project-card-copy"><h3>{projectNumber ? <bdi className="project-card-number" dir="ltr" aria-hidden="true">{String(projectNumber).padStart(2, "0")}</bdi> : null}{project.shortTitle}</h3><p>{project.summary}</p></div>
         <div className="project-tags">
           {project.technologies.map((technology) => <span className="project-tag" key={technology}>{technology}</span>)}
         </div>

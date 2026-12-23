@@ -667,6 +667,12 @@ html[dir="rtl"] .admin-skills-search input { padding-right: 40px; padding-left: 
 
 /* Project cards and project routes */
 .project-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 21px; }
+.project-rail { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(280px, calc((100% - 42px) / 3)); gap: 21px; overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: x mandatory; scrollbar-width: thin; padding: 3px 2px 14px; }
+.project-rail > .project-card { scroll-snap-align: start; }
+.project-rail .project-cover { aspect-ratio: 16 / 10; }
+.project-rail .project-card-copy h3 { display: flex; align-items: baseline; gap: 10px; }
+.project-card-number { color: var(--accent); font: 500 11px/1 var(--font-mono), Consolas, monospace; letter-spacing: .12em; }
+html[data-theme="light"] .project-card-number { color: var(--accent-ink); }
 .project-card { display: flex; min-width: 0; height: 100%; flex-direction: column; justify-content: space-between; overflow: hidden; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); transition: transform var(--dur-ui) var(--ease), border-color var(--dur-ui) var(--ease), box-shadow var(--dur-ui) var(--ease); }
 .project-card:hover { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 15px 36px rgb(0 0 0 / 20%); }
 .project-cover { position: relative; display: block; overflow: hidden; aspect-ratio: 16 / 9; border-bottom: 1px solid var(--border); background: var(--surface-2); }

@@ -144,7 +144,11 @@ export function AdminMessagesPage() {
       </section>}
 
       <nav className="admin-message-pagination" aria-label={t("allMessages")}>
-        <p>{t("showingRange", { start, end, total: filteredMessages.length })}</p>
+        <p>{t.rich("showingRange", {
+          start: () => <bdi dir="ltr">{start}</bdi>,
+          end: () => <bdi dir="ltr">{end}</bdi>,
+          total: () => <bdi dir="ltr">{filteredMessages.length}</bdi>,
+        })}</p>
         <div>
           <button type="button" disabled={page <= 1} onClick={() => setPage((current) => Math.max(1, current - 1))}>{rtl ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}{t("previous")}</button>
           {Array.from({ length: pageCount }, (_, index) => index + 1).map((number) => <button key={number} className={`admin-message-page-number${page === number ? " is-active" : ""}`} type="button" aria-current={page === number ? "page" : undefined} onClick={() => setPage(number)}>{number}</button>)}

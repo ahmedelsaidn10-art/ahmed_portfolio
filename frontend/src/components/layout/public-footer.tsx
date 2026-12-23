@@ -40,7 +40,7 @@ export function PublicFooter() {
         </div>
         <div className="footer-bottom">
           <span className="footer-credit">{t("credit")}</span>
-          <span>{t("copyright")}</span>
+          <span className="footer-copyright"><bdi dir="ltr">© {new Date().getFullYear()}</bdi><span>{t("copyright")}</span></span>
         </div>
       </div>
     </footer>

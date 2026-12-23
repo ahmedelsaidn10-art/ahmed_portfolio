@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import Image from "next/image";
 
 export type CertificateInfo = {
   title: string;
@@ -30,7 +31,7 @@ export function CertificateLightbox({ certificate, onClose, labels }: { certific
           <button type="button" className="certificate-close" onClick={onClose} aria-label={labels.close}>×</button>
           {certificate.image ? (
             <figure className="certificate-figure">
-              <img src={certificate.image} alt={labels.imageAlt} />
+              <Image src={certificate.image} alt={labels.imageAlt} width={1600} height={1200} sizes="(max-width: 1000px) 100vw, 1000px" />
               <figcaption>
                 <span className="certificate-figure-title">{certificate.title}</span>
                 {certificate.date ? <span className="certificate-figure-date">{certificate.date}</span> : null}

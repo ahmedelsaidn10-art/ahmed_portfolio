@@ -35,6 +35,19 @@ const REVEAL_SPECS: RevealSpec[] = [
   { selector: "#services .container", kind: "section", base: 0, stagger: 0 },
   { selector: "#services .scene-head", kind: "line", base: 60, stagger: 0 },
   { selector: "#services .service-item", kind: "line", base: 120, stagger: 90 },
+  { selector: "#projects .section-heading .section-index", kind: "line", base: 50, stagger: 0 },
+  { selector: "#projects .section-heading .eyebrow", kind: "line", base: 85, stagger: 0 },
+  { selector: "#projects .section-heading h2", kind: "line", base: 130, stagger: 0 },
+  { selector: "#projects .section-heading p", kind: "line", base: 185, stagger: 0 },
+  { selector: "#projects .project-card", kind: "section", base: 220, stagger: 100 },
+  { selector: "#projects .section-footer", kind: "line", base: 300, stagger: 0 },
+  { selector: "#experience .section-heading .section-index", kind: "line", base: 50, stagger: 0 },
+  { selector: "#experience .section-heading .eyebrow", kind: "line", base: 85, stagger: 0 },
+  { selector: "#experience .section-heading h2", kind: "line", base: 130, stagger: 0 },
+  { selector: "#experience .section-heading p", kind: "line", base: 185, stagger: 0 },
+  { selector: "#experience .certificate-card", kind: "section", base: 220, stagger: 120 },
+  { selector: "#experience .experience-row", kind: "section", base: 180, stagger: 100 },
+  { selector: "#contact .contact-cta-card", kind: "section", base: 80, stagger: 0 },
 ];
 
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
