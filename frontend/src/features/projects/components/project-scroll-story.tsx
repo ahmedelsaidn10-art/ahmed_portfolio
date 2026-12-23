@@ -4,10 +4,13 @@ import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Check } from "lucide-react";
+import { ProjectCinematicVisual } from "@/features/projects/components/project-cinematic-visual";
 
 type ProjectScrollStoryProps = {
   projectName: string;
   category: string;
+  slides: { url: string; alt: string }[];
+  coverAlt: string;
   overview: string;
   technologies: string[];
   status: string;
@@ -27,7 +30,7 @@ type ProjectScrollStoryProps = {
   };
 };
 
-export function ProjectScrollStory({ projectName, category, overview, technologies, status, features, labels }: ProjectScrollStoryProps) {
+export function ProjectScrollStory({ projectName, category, slides, coverAlt, overview, technologies, status, features, labels }: ProjectScrollStoryProps) {
   const storyRef = useRef<HTMLElement>(null);
   useEffect(() => {
     if (!storyRef.current) return;
@@ -69,7 +72,9 @@ export function ProjectScrollStory({ projectName, category, overview, technologi
 
   return (
     <section className="detail-scroll-story" ref={storyRef} aria-label={`${projectName} ${labels.overviewTitle}`}>
-      <div className="detail-scroll-content">
+      <div className="detail-scroll-layout">
+        <ProjectCinematicVisual variant="story" projectName={projectName} category={category} slides={slides} coverAlt={coverAlt} />
+        <div className="detail-scroll-content">
         <article className="detail-scroll-chapter detail-overview-copy" data-cinematic-step="overview">
           <span className="detail-scroll-chapter-index">{labels.overviewChapter}</span>
           <h2>{labels.overviewTitle}</h2>
@@ -95,6 +100,7 @@ export function ProjectScrollStory({ projectName, category, overview, technologi
               </li>
             ))}
           </ol>
+        </div>
         </div>
       </div>
     </section>

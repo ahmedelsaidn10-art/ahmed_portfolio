@@ -59,7 +59,7 @@ button, input, textarea { font: inherit; }
 button { color: inherit; }
 ::selection { background: color-mix(in srgb, var(--accent) 38%, transparent); color: #fff; }
 
-.site-shell { min-height: 100vh; overflow: hidden; padding-top: 72px; }
+.site-shell { min-height: 100vh; overflow-x: clip; padding-top: 72px; }
 .container { width: min(var(--container), calc(100% - 48px)); margin-inline: auto; }
 .section { padding-block: var(--section-space); }
 .section-border { border-top: 1px solid rgb(148 163 184 / 10%); }
@@ -753,7 +753,10 @@ html[data-theme="light"] .project-card-number { color: var(--accent-ink); }
 .detail-state { width: min(100%, 560px); padding: 36px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); text-align: center; }
 .detail-state h1 { margin: 0 0 12px; font-size: clamp(24px, 4vw, 34px); }
 .detail-state p { margin: 0 0 22px; color: var(--muted); line-height: 1.7; }
-.detail-hero-section { overflow: hidden; padding-block: 28px 70px; border-bottom: 1px solid var(--border); background: radial-gradient(ellipse at 78% 36%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 38%); }
+/* Ambient accent glow (hero + scroll story): the radial is sized explicitly so its zero-alpha
+   boundary sits inside the box, never on an edge, and the falloff is a 6-stop ramp that reaches
+   zero with a flat tail - so there is no line where the glow stops, and no box edge to cut it. */
+.detail-hero-section { padding-block: 28px 104px; border-bottom: 1px solid var(--border); background: radial-gradient(ellipse 34% 38% at 62% 42%, color-mix(in srgb, var(--accent) 13%, transparent) 0%, color-mix(in srgb, var(--accent) 11.8%, transparent) 30%, color-mix(in srgb, var(--accent) 9.8%, transparent) 50%, color-mix(in srgb, var(--accent) 6.4%, transparent) 70%, color-mix(in srgb, var(--accent) 3.1%, transparent) 85%, color-mix(in srgb, var(--accent) 1.2%, transparent) 95%, transparent 100%); }
 .detail-breadcrumbs { display: flex; align-items: center; gap: 11px; margin-bottom: 35px; color: var(--muted); font-size: 12px; }
 .detail-breadcrumbs a:hover { color: var(--foreground); }
 .detail-breadcrumbs span:last-child { color: var(--foreground); }
@@ -783,7 +786,7 @@ html[data-theme="light"] .project-card-number { color: var(--accent-ink); }
 .detail-status i { width: 7px; height: 7px; border-radius: 50%; background: #10b981; }
 .detail-information-links { display: flex; flex-wrap: wrap; gap: 15px; padding-top: 17px; }
 .detail-information-links a { display: inline-flex; align-items: center; gap: 6px; color: var(--accent-soft); font-size: 11px; font-weight: 700; }
-.detail-scroll-story { position: relative; padding-block: clamp(82px, 11vw, 150px); border-block: 1px solid var(--border); background: radial-gradient(ellipse at 18% 48%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 42%); }
+.detail-scroll-story { position: relative; padding-block: clamp(82px, 11vw, 150px); border-block: 1px solid var(--border); background: radial-gradient(ellipse 30% 20% at 32% 34%, color-mix(in srgb, var(--accent) 14%, transparent) 0%, color-mix(in srgb, var(--accent) 12.7%, transparent) 30%, color-mix(in srgb, var(--accent) 10.5%, transparent) 50%, color-mix(in srgb, var(--accent) 6.9%, transparent) 70%, color-mix(in srgb, var(--accent) 3.3%, transparent) 85%, color-mix(in srgb, var(--accent) 1.3%, transparent) 95%, transparent 100%); }
 .detail-scroll-story-layout { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .85fr); align-items: stretch; gap: clamp(42px, 7vw, 96px); }
 .detail-scroll-visual-column { min-width: 0; }
 .detail-scroll-visual { position: sticky; top: clamp(82px, 11vh, 128px); transform-origin: center center; }
@@ -1546,14 +1549,19 @@ textarea.admin-setting-input { min-height: 83px; resize: vertical; line-height: 
 }
 
 /* Project detail: keep the cover beside the story and let it travel with scroll. */
-.detail-cinematic-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .94fr); align-items: stretch; gap: clamp(38px, 6vw, 86px); }
-.detail-cinematic-content { min-width: 0; }
+.detail-cinematic-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .94fr); align-items: start; gap: clamp(38px, 6vw, 86px); }
+.detail-cinematic-content { min-width: 0; grid-column: 1; grid-row: 1; }
 .detail-cinematic-content .detail-hero-layout { grid-template-columns: minmax(0, 1fr); }
-.detail-cinematic-visual-track { position: relative; grid-column: 2; grid-row: 1; min-width: 0; padding-top: 72px; }
-.detail-cinematic-content { grid-column: 1; grid-row: 1; }
-[dir="rtl"] .detail-cinematic-visual-track { grid-column: 1; }
+.detail-cinematic-visual-track { position: relative; min-width: 0; padding-top: 72px; }
+.detail-hero-visual { grid-column: 2; grid-row: 1; }
+[dir="rtl"] .detail-hero-visual { grid-column: 1; }
 [dir="rtl"] .detail-cinematic-content { grid-column: 2; }
+.detail-scroll-story { grid-column: 1 / -1; grid-row: 2; }
+.detail-scroll-layout { display: grid; grid-template-columns: minmax(0, .94fr) minmax(0, 1fr); align-items: stretch; gap: clamp(38px, 6vw, 86px); }
+.detail-story-visual { grid-column: 1; grid-row: 1; }
+.detail-scroll-content { grid-column: 2; grid-row: 1; }
 .detail-cinematic-image { position: sticky; top: 9vh; transform-origin: center top; }
+.detail-hero-visual .detail-cinematic-image { position: relative; top: auto; }
 .detail-cinematic-image-frame { position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 4 / 3; border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border)); border-radius: 18px; background: var(--surface-2); box-shadow: 0 36px 100px rgb(0 0 0 / 32%), 0 0 60px color-mix(in srgb, var(--accent) 10%, transparent); }
 .detail-cinematic-layer { position: absolute; z-index: 0; inset: 0; overflow: hidden; opacity: 0; visibility: hidden; transform: scale(1.1); }
 .detail-cinematic-layer.is-active { opacity: 1; visibility: visible; transform: scale(1); }
@@ -1570,8 +1578,12 @@ html[lang="ar"] .detail-cinematic-image-index { letter-spacing: 0; }
 
 @media (max-width: 860px) {
   .detail-cinematic-layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .detail-cinematic-visual-track, [dir="rtl"] .detail-cinematic-visual-track { grid-column: 1; grid-row: auto; margin-top: 10px; padding-top: 0; }
+  .detail-cinematic-visual-track, .detail-hero-visual, [dir="rtl"] .detail-cinematic-visual-track, [dir="rtl"] .detail-hero-visual { grid-column: 1; grid-row: auto; margin-top: 10px; padding-top: 0; }
   .detail-cinematic-content, [dir="rtl"] .detail-cinematic-content { grid-column: 1; grid-row: auto; }
+  .detail-scroll-story { grid-column: 1; grid-row: auto; }
+  .detail-scroll-layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .detail-scroll-content { grid-column: 1; grid-row: auto; }
+  .detail-story-visual { display: none; }
   .detail-cinematic-image { position: relative; top: auto; max-width: 680px; margin-inline: auto; }
   .detail-cinematic-image-frame { aspect-ratio: 16 / 10; border-radius: 14px; }
   .detail-cinematic-image-caption { inset-inline: 18px; bottom: 18px; }
@@ -1581,4 +1593,39 @@ html[lang="ar"] .detail-cinematic-image-index { letter-spacing: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   .detail-cinematic-layer:not(.is-active) { display: none; }
+}
+
+/* Project detail: the hero visual and the story visual are two independent elements,
+   both driven by CSS scroll-driven animation - no JS scroll handler. Each element's own
+   style is the finished state, so a browser without animation-timeline support just
+   shows a normal, visible image. */
+.detail-cinematic-layout { timeline-scope: --project-story; }
+.detail-scroll-story { view-timeline: --project-story block; }
+@keyframes cinematic-hero-journey {
+  from { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); opacity: 1; }
+  60% { transform: translate3d(0, 104px, 0) rotate(-4deg) scale(.96); opacity: 1; }
+  to { transform: translate3d(0, 196px, 0) rotate(-8deg) scale(.9); opacity: 0; }
+}
+@keyframes cinematic-layer-in {
+  from { opacity: 0; visibility: visible; transform: scale(1.06); }
+  to { opacity: 1; visibility: visible; transform: scale(1); }
+}
+@supports (animation-timeline: scroll()) {
+  @media (min-width: 861px) {
+    .detail-hero-visual .detail-cinematic-image {
+      animation: cinematic-hero-journey linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 780px;
+    }
+  }
+  .detail-cinematic-layer {
+    animation: cinematic-layer-in linear forwards;
+    animation-timeline: --project-story;
+    animation-range: calc(var(--layer-index, 0) / var(--layer-count, 1) * 80%) calc((var(--layer-index, 0) + 1) / var(--layer-count, 1) * 80%);
+  }
+  .detail-cinematic-layer.is-active { animation: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .detail-cinematic-image { animation: none; }
+  .detail-cinematic-layer { animation: none; }
 }

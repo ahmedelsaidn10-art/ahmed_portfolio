@@ -63,6 +63,7 @@ export function ProjectDetailsContent({ slug }: { slug: string }) {
     <main className="project-detail-page">
       <div className="detail-cinematic-layout container detail-container">
         <ProjectCinematicVisual
+          variant="hero"
           projectName={projectName}
           category={project.category}
           slides={projectSlides}
@@ -87,17 +88,19 @@ export function ProjectDetailsContent({ slug }: { slug: string }) {
             </div>
           </div>
           </section>
-
-      <ProjectScrollStory
-        projectName={projectName}
-        category={project.category}
-        overview={projectOverview}
-        technologies={projectTechnologies}
-        status={project.status}
-        features={projectFeatures}
-        labels={{ overviewTitle: t("overviewTitle"), information: t("information"), projectType: t("projectType"), technologies: t("technologies"), status: t("status"), featuresTitle: t("featuresTitle"), featuresDescription: t("featuresDescription"), projectCaseStudy: t("projectCaseStudy"), featuresUnit: t("featuresUnit"), overviewChapter: t("overviewChapter"), capabilitiesChapter: t("capabilitiesChapter") }}
-      />
         </div>
+
+        <ProjectScrollStory
+          projectName={projectName}
+          category={project.category}
+          slides={projectSlides}
+          coverAlt={t("coverPreview", { name: projectName })}
+          overview={projectOverview}
+          technologies={projectTechnologies}
+          status={project.status}
+          features={projectFeatures}
+          labels={{ overviewTitle: t("overviewTitle"), information: t("information"), projectType: t("projectType"), technologies: t("technologies"), status: t("status"), featuresTitle: t("featuresTitle"), featuresDescription: t("featuresDescription"), projectCaseStudy: t("projectCaseStudy"), featuresUnit: t("featuresUnit"), overviewChapter: t("overviewChapter"), capabilitiesChapter: t("capabilitiesChapter") }}
+        />
       </div>
 
       <div className="detail-fullwidth-sections">
