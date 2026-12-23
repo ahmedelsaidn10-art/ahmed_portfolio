@@ -14,6 +14,7 @@ import { publicProjectsApi } from "@/features/projects/services/public-projects-
 import { ApiRequestError } from "@/lib/api/client";
 import type { ProjectDto } from "@/features/projects/services/projects-api";
 import { ProjectScrollStory } from "@/features/projects/components/project-scroll-story";
+import { ProjectCinematicVisual } from "@/features/projects/components/project-cinematic-visual";
 
 const stackIcons = [Layers3, Code2, Palette, Database, Layers3, Code2];
 
@@ -53,15 +54,27 @@ export function ProjectDetailsContent({ slug }: { slug: string }) {
   const projectOverview = project.overview[language] || project.overview.en;
   const projectTechnologies = project.technologies;
   const projectFeatures = project.features[language].length ? project.features[language] : project.features.en;
+  const projectSlides = [
+    ...(project.coverUrl ? [{ url: project.coverUrl, alt: t("coverPreview", { name: projectName }) }] : []),
+    ...project.gallery.map((image) => ({ url: image.url, alt: image.alt[language] || projectName })),
+  ];
 
   return (
     <main className="project-detail-page">
-      <section className="detail-hero-section">
-        <div className="container detail-container">
+      <div className="detail-cinematic-layout container detail-container">
+        <ProjectCinematicVisual
+          projectName={projectName}
+          category={project.category}
+          slides={projectSlides}
+          coverAlt={t("coverPreview", { name: projectName })}
+        />
+
+        <div className="detail-cinematic-content">
+          <section className="detail-hero-section">
             <nav className="detail-breadcrumbs" aria-label={t("breadcrumbsLabel")}>
             <Link href="/#home">{t("home")}</Link><span>/</span><Link href="/projects">{t("projects")}</Link><span>/</span><span aria-current="page">{projectName}</span>
           </nav>
-          <div className="detail-hero-layout detail-hero-layout-text-only">
+          <div className="detail-hero-layout">
             <div className="detail-hero-copy">
               <span className="detail-category"><span />{project.category}</span>
               <h1>{projectName}</h1>
@@ -73,15 +86,11 @@ export function ProjectDetailsContent({ slug }: { slug: string }) {
               </div>
             </div>
           </div>
-        </div>
-      </section>
+          </section>
 
       <ProjectScrollStory
         projectName={projectName}
         category={project.category}
-        coverUrl={project.coverUrl ?? ""}
-        coverAlt={t("coverPreview", { name: projectName })}
-        gallery={project.gallery.map((image) => ({ url: image.url, alt: image.alt[language] || projectName }))}
         overview={projectOverview}
         technologies={projectTechnologies}
         status={project.status}
@@ -89,7 +98,7 @@ export function ProjectDetailsContent({ slug }: { slug: string }) {
         labels={{ overviewTitle: t("overviewTitle"), information: t("information"), projectType: t("projectType"), technologies: t("technologies"), status: t("status"), featuresTitle: t("featuresTitle"), featuresDescription: t("featuresDescription"), projectCaseStudy: t("projectCaseStudy"), featuresUnit: t("featuresUnit"), overviewChapter: t("overviewChapter"), capabilitiesChapter: t("capabilitiesChapter") }}
       />
 
-      <section className="detail-stack-section container detail-container">
+      <section className="detail-stack-section">
         <div className="detail-section-heading"><h2>{t("stackTitle")}</h2><p>{t("stackDescription")}</p></div>
         <div className="detail-stack-grid">
           {projectTechnologies.map((technology, index) => {
@@ -100,7 +109,6 @@ export function ProjectDetailsContent({ slug }: { slug: string }) {
       </section>
 
       <section className="detail-screenshots-section">
-        <div className="container detail-container">
           <div className="detail-section-heading"><h2>{t("screenshotsTitle")}</h2><p>{t("screenshotsDescription")}</p></div>
           <div className="detail-screenshot-grid">
             {project.gallery.map((screenshot, index) => (
@@ -110,13 +118,14 @@ export function ProjectDetailsContent({ slug }: { slug: string }) {
               </button>
             ))}
           </div>
-        </div>
       </section>
 
-      <section className="detail-role-section container detail-container">
+      <section className="detail-role-section">
         <h2>{t("roleTitle")}</h2>
         <p>{project.roleDescription[language] || project.roleDescription.en}</p>
       </section>
+        </div>
+      </div>
 
       <nav className="detail-bottom-nav" aria-label={t("projectNavigation")}>
         <div className="container detail-container detail-bottom-nav-inner">
