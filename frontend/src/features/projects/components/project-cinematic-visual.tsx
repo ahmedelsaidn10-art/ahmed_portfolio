@@ -29,16 +29,17 @@ export function ProjectCinematicVisual({
       const media = gsap.matchMedia();
       const layers = gsap.utils.toArray<HTMLElement>(".detail-cinematic-layer", trackRef.current);
       const image = trackRef.current?.querySelector<HTMLElement>(".detail-cinematic-image");
+      const flow = trackRef.current?.closest<HTMLElement>(".detail-cinematic-layout");
 
       const addScrollMotion = (mobile: boolean) => {
-        if (!mobile && image) {
+        if (image && flow) {
           gsap.fromTo(image, { y: -18, scale: 0.94, rotate: -1.5 }, {
-            y: () => Math.min(window.innerHeight * 0.24, 210),
+            y: () => Math.min(window.innerHeight * (mobile ? 0.1 : 0.23), mobile ? 72 : 190),
             scale: 1,
             rotate: 0,
             ease: "none",
             scrollTrigger: {
-              trigger: trackRef.current,
+              trigger: flow,
               start: "top top",
               end: "bottom bottom",
               scrub: 0.8,
@@ -47,23 +48,33 @@ export function ProjectCinematicVisual({
           });
         }
 
-        if (layers.length > 1) {
-          const timeline = gsap.timeline({
-            scrollTrigger: {
-              trigger: trackRef.current,
-              start: mobile ? "top 68%" : "top top+=120",
-              end: "bottom bottom-=120",
-              scrub: 0.7,
-              invalidateOnRefresh: true,
-            },
-          });
-          layers.slice(1).forEach((layer) => {
-            timeline.fromTo(layer, { autoAlpha: 0, scale: 1.13, yPercent: -4 }, {
-              autoAlpha: 1,
-              scale: 1,
-              yPercent: 0,
-              duration: 1,
-              ease: "none",
+        const stages = flow ? gsap.utils.toArray<HTMLElement>("[data-cinematic-step]", flow) : [];
+        if (layers.length > 1 && stages.length) {
+          let activeLayer = 0;
+          const showLayer = (index: number) => {
+            if (index === activeLayer || !layers[index]) return;
+            activeLayer = index;
+            layers.forEach((layer, layerIndex) => {
+              gsap.to(layer, {
+                autoAlpha: layerIndex === index ? 1 : 0,
+                scale: layerIndex === index ? 1 : 1.08,
+                duration: mobile ? 0.55 : 0.8,
+                ease: "power2.inOut",
+                overwrite: true,
+              });
+            });
+          };
+
+          stages.forEach((stage, stageIndex) => {
+            const layerIndex = 1 + (stageIndex % (layers.length - 1));
+            ScrollTrigger.create({
+              trigger: stage,
+              start: mobile ? "top 62%" : "top 58%",
+              end: mobile ? "bottom 38%" : "bottom 42%",
+              onEnter: () => showLayer(layerIndex),
+              onEnterBack: () => showLayer(layerIndex),
+              onLeaveBack: () => showLayer(stageIndex === 0 ? 0 : 1 + ((stageIndex - 1) % (layers.length - 1))),
+              onToggle: (trigger) => { if (trigger.isActive) showLayer(layerIndex); },
             });
           });
         }

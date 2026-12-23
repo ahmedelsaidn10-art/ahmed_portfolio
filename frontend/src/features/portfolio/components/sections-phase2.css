@@ -251,3 +251,21 @@ html[data-theme="light"] [data-motion="on"] .service-item.is-in .service-num { c
   .service-title { font-size: 20px; }
   .service-desc { margin-top: 8px; font-size: 14.5px; }
 }
+
+/* Keep scroll targets hidden from the first layout until their reveal trigger.
+   This prevents a flash of the final position before the entrance animation. */
+[data-motion="on"] [data-reveal-pending][data-reveal="line"] {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+}
+[data-motion="on"] [data-reveal-pending][data-reveal="section"] {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+}
+[data-motion="on"] [data-reveal-pending][data-reveal="mark"] .about-mark-glyph,
+[data-motion="on"] [data-reveal-pending][data-reveal="mark"] .about-mark-foot {
+  transform: translate3d(var(--enter-x, 0), 0, 0);
+}
+[data-motion="on"] [data-reveal-pending][data-reveal="mark"] .about-mark-name {
+  opacity: 0;
+}

@@ -29,7 +29,7 @@ export function FeaturedProjectDeck({ projects }: { projects: Project[] }) {
         {Array.from({ length: visibleBehind }, (_, depth) => {
           const projectIndex = (activeIndex + depth + 1) % projects.length;
           return (
-            <div className="featured-deck-card featured-deck-card-back" key={`back-${depth}-${projects[projectIndex].slug}`} aria-hidden="true" inert style={{ zIndex: visibleBehind - depth, top: `${(depth + 1) * 12}px`, insetInline: `${(depth + 1) * 12}px` }}>
+            <div className="featured-deck-card featured-deck-card-back" key={`back-${depth}-${projects[projectIndex].slug}`} aria-hidden="true" inert style={{ zIndex: visibleBehind - depth, top: `${14 + depth * 14}px`, insetInline: "0px" }}>
               <ProjectCard project={projects[projectIndex]} projectNumber={projectIndex + 1} />
             </div>
           );
@@ -38,6 +38,7 @@ export function FeaturedProjectDeck({ projects }: { projects: Project[] }) {
           <motion.div
             className="featured-deck-card featured-deck-card-front"
             key={activeProject.slug}
+            style={{ insetInline: "16px" }}
             initial={reduceMotion ? { opacity: 1 } : { opacity: 0, x: swipeDirection * 36, rotate: swipeDirection * 2 }}
             animate={{ opacity: 1, x: 0, rotate: 0 }}
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, x: swipeDirection * -280, rotate: swipeDirection * -7 }}

@@ -76,6 +76,7 @@ export function useScrollReveal(rootId: string, deps: readonly unknown[] = []) {
           element.style.setProperty("--enter-x", `${rtl ? -distance : distance}px`);
         }
         element.setAttribute("data-reveal", spec.kind);
+        element.setAttribute("data-reveal-pending", "");
         element.style.setProperty("--d", `${spec.base + index * spec.stagger}ms`);
         targets.push(element);
       });
@@ -84,11 +85,12 @@ export function useScrollReveal(rootId: string, deps: readonly unknown[] = []) {
     root.setAttribute("data-motion", "on");
 
     const reveal = (element: HTMLElement) => {
+      element.removeAttribute("data-reveal-pending");
       if (!element.classList.contains("is-in")) element.classList.add("is-in");
     };
     const inView = (element: HTMLElement) => {
       const rect = element.getBoundingClientRect();
-      return rect.top < window.innerHeight * 0.94 && rect.bottom > 0;
+      return rect.top < window.innerHeight * 0.84 && rect.bottom > 0;
     };
     const sweep = () => {
       targets.forEach((element) => {
@@ -102,7 +104,7 @@ export function useScrollReveal(rootId: string, deps: readonly unknown[] = []) {
         reveal(entry.target as HTMLElement);
         observer.unobserve(entry.target);
       });
-    }, { threshold: 0.08, rootMargin: "0px 0px -5% 0px" });
+    }, { threshold: 0, rootMargin: "0px 0px 16% 0px" });
     targets.forEach((element) => observer.observe(element));
 
     /* Reveal whatever is already in view before the first paint, so an element
@@ -131,6 +133,7 @@ export function useScrollReveal(rootId: string, deps: readonly unknown[] = []) {
       targets.forEach((element) => {
         element.classList.remove("is-in");
         element.removeAttribute("data-reveal");
+        element.removeAttribute("data-reveal-pending");
         element.style.removeProperty("--d");
         element.style.removeProperty("--enter-x");
       });

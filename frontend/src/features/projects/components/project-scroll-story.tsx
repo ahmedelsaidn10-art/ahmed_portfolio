@@ -70,7 +70,7 @@ export function ProjectScrollStory({ projectName, category, overview, technologi
   return (
     <section className="detail-scroll-story" ref={storyRef} aria-label={`${projectName} ${labels.overviewTitle}`}>
       <div className="detail-scroll-content">
-        <article className="detail-scroll-chapter detail-overview-copy">
+        <article className="detail-scroll-chapter detail-overview-copy" data-cinematic-step="overview">
           <span className="detail-scroll-chapter-index">{labels.overviewChapter}</span>
           <h2>{labels.overviewTitle}</h2>
           <p>{overview}</p>
@@ -83,7 +83,7 @@ export function ProjectScrollStory({ projectName, category, overview, technologi
           <div className="detail-information-row"><span>{labels.status}</span><strong className="detail-status"><i />{status}</strong></div>
         </aside>
 
-        <div className="detail-scroll-chapter detail-scroll-features">
+        <div className="detail-scroll-chapter detail-scroll-features" data-cinematic-step="features">
           <span className="detail-scroll-chapter-index">{labels.capabilitiesChapter}</span>
           <div className="detail-section-heading"><h2>{labels.featuresTitle}</h2><p>{labels.featuresDescription}</p></div>
           <ol>
