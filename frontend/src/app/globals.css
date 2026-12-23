@@ -783,12 +783,14 @@ html[data-theme="light"] .project-card-number { color: var(--accent-ink); }
 .detail-status i { width: 7px; height: 7px; border-radius: 50%; background: #10b981; }
 .detail-information-links { display: flex; flex-wrap: wrap; gap: 15px; padding-top: 17px; }
 .detail-information-links a { display: inline-flex; align-items: center; gap: 6px; color: var(--accent-soft); font-size: 11px; font-weight: 700; }
-.detail-scroll-story { position: relative; padding-block: clamp(64px, 9vw, 120px); border-block: 1px solid var(--border); background: radial-gradient(ellipse at 18% 48%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 40%); }
-.detail-scroll-story-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .92fr); align-items: stretch; gap: clamp(42px, 8vw, 112px); }
+.detail-scroll-story { position: relative; padding-block: clamp(82px, 11vw, 150px); border-block: 1px solid var(--border); background: radial-gradient(ellipse at 18% 48%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 42%); }
+.detail-scroll-story-layout { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .85fr); align-items: stretch; gap: clamp(42px, 7vw, 96px); }
 .detail-scroll-visual-column { min-width: 0; }
-.detail-scroll-visual { position: sticky; top: clamp(90px, 13vh, 142px); transform-origin: center center; }
-.detail-scroll-image-wrap { position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 4 / 3; border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--border)); border-radius: 16px; background: var(--surface-2); box-shadow: 0 30px 80px rgb(0 0 0 / 26%); }
-.detail-scroll-image-wrap > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.detail-scroll-visual { position: sticky; top: clamp(82px, 11vh, 128px); transform-origin: center center; }
+.detail-scroll-image-wrap { position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 4 / 3; border: 1px solid color-mix(in srgb, var(--accent) 38%, var(--border)); border-radius: 28px; background: var(--surface-2); box-shadow: 0 38px 100px rgb(0 0 0 / 34%), 0 0 55px color-mix(in srgb, var(--accent) 10%, transparent); }
+.detail-scroll-image-layer { position: absolute; z-index: 0; inset: 0; overflow: hidden; opacity: 0; visibility: hidden; transform: scale(1.12); }
+.detail-scroll-image-layer.is-active { opacity: 1; visibility: visible; transform: scale(1); }
+.detail-scroll-image-layer img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .detail-scroll-image-glow { position: absolute; z-index: 1; inset: -14%; pointer-events: none; background: radial-gradient(ellipse at 68% 20%, color-mix(in srgb, var(--accent) 58%, transparent), transparent 54%); mix-blend-mode: screen; }
 .detail-scroll-image-shade { position: absolute; z-index: 2; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgb(8 10 15 / 4%) 30%, rgb(8 10 15 / 78%) 100%); }
 .detail-scroll-image-caption { position: absolute; z-index: 3; inset-inline: 24px; bottom: 24px; display: flex; flex-direction: column; gap: 7px; color: #fff; }
@@ -807,6 +809,9 @@ html[lang="ar"] .detail-scroll-visual-meta { letter-spacing: 0; }
 .detail-scroll-features li { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; align-items: start; gap: 13px; padding-block: 16px; border-bottom: 1px solid var(--border); color: var(--foreground); font-size: 14px; line-height: 1.6; }
 .detail-scroll-feature-number { color: var(--accent); font: 10px var(--font-mono), Consolas, monospace; }
 .detail-scroll-features li > svg { margin-top: 1px; color: var(--accent); }
+@media (prefers-reduced-motion: reduce) {
+  .detail-scroll-image-layer:not(.is-active) { display: none; }
+}
 .detail-features-section, .detail-screenshots-section { padding-block: 76px; border-block: 1px solid var(--border); background: color-mix(in srgb, var(--surface) 40%, transparent); }
 .detail-section-heading { margin-bottom: 29px; }
 .detail-section-heading h2 { margin-bottom: 8px; }
@@ -960,7 +965,7 @@ html[data-theme="light"] .contact-form-notice.contact-form-error { border-color:
   .detail-hero-layout { grid-template-columns: 1fr; }
   .detail-hero-layout-text-only { grid-template-columns: minmax(0, 1fr); }
   .detail-hero-cover { max-width: 780px; }
-  .detail-scroll-story-layout { grid-template-columns: 1fr; gap: 40px; }
+  .detail-scroll-story-layout { grid-template-columns: 1fr; gap: 42px; }
   .detail-scroll-visual { position: relative; top: auto; max-width: 760px; margin-inline: auto; }
   .detail-scroll-image-wrap { aspect-ratio: 16 / 10; }
   .detail-scroll-content { gap: 38px; }

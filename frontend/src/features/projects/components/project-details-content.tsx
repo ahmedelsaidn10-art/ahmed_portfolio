@@ -81,6 +81,7 @@ export function ProjectDetailsContent({ slug }: { slug: string }) {
         category={project.category}
         coverUrl={project.coverUrl ?? ""}
         coverAlt={t("coverPreview", { name: projectName })}
+        gallery={project.gallery.map((image) => ({ url: image.url, alt: image.alt[language] || projectName }))}
         overview={projectOverview}
         technologies={projectTechnologies}
         status={project.status}
