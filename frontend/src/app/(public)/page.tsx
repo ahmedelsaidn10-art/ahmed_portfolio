@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 
 import { ProjectCard } from "@/features/projects/components/project-card";
+import { FeaturedProjectDeck } from "@/features/projects/components/featured-project-deck";
 import { ContactMessageForm } from "@/features/messages/components/contact-message-form";
 import { portfolioExperience, portfolioProfile, portfolioProjects, portfolioServices, portfolioSkills } from "@/features/portfolio/portfolio-data";
 import { useEffect, useState, type CSSProperties } from "react";
@@ -206,6 +207,7 @@ export default function HomePage() {
           <div className="project-rail" aria-label={t("featuredTitle")}>
             {projects.filter((project) => project.featured).map((project, index) => <ProjectCard key={project.slug} project={project} projectNumber={index + 1} />)}
           </div>
+          <FeaturedProjectDeck projects={projects.filter((project) => project.featured)} />
           <div className="section-footer"><Link className="button-secondary" href="/projects">{t("viewAll")} <ArrowRight size={15} /></Link></div>
         </div>
       </section>

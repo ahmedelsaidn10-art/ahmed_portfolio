@@ -6,15 +6,15 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useUiPreferences } from "@/providers/ui-preferences-provider";
 import {
-  ArrowLeft, ArrowUpRight, BookOpen, Check, Code2, Database,
-  ExternalLink, Github, Layers3, Palette, PlayCircle, ShieldCheck,
+  ArrowLeft, ArrowUpRight, Code2, Database,
+  ExternalLink, Github, Layers3, Palette,
   X, ZoomIn,
 } from "lucide-react";
 import { publicProjectsApi } from "@/features/projects/services/public-projects-api";
 import { ApiRequestError } from "@/lib/api/client";
 import type { ProjectDto } from "@/features/projects/services/projects-api";
+import { ProjectScrollStory } from "@/features/projects/components/project-scroll-story";
 
-const featureIcons = [BookOpen, PlayCircle, Check, ShieldCheck];
 const stackIcons = [Layers3, Code2, Palette, Database, Layers3, Code2];
 
 export function ProjectDetailsContent({ slug }: { slug: string }) {
@@ -61,7 +61,7 @@ export function ProjectDetailsContent({ slug }: { slug: string }) {
             <nav className="detail-breadcrumbs" aria-label={t("breadcrumbsLabel")}>
             <Link href="/#home">{t("home")}</Link><span>/</span><Link href="/projects">{t("projects")}</Link><span>/</span><span aria-current="page">{projectName}</span>
           </nav>
-          <div className="detail-hero-layout">
+          <div className="detail-hero-layout detail-hero-layout-text-only">
             <div className="detail-hero-copy">
               <span className="detail-category"><span />{project.category}</span>
               <h1>{projectName}</h1>
@@ -72,39 +72,21 @@ export function ProjectDetailsContent({ slug }: { slug: string }) {
                 {project.repositoryUrl && <a className="button-secondary" href={project.repositoryUrl} target="_blank" rel="noreferrer"><Github size={16} /> {t("repository")}</a>}
               </div>
             </div>
-            <div className="detail-hero-cover">
-              {project.coverUrl && <Image src={project.coverUrl} alt={t("coverPreview", { name: projectName })} width={1360} height={768} priority sizes="(max-width: 800px) 100vw, 55vw" />}
-            </div>
           </div>
         </div>
       </section>
 
-      <section className="detail-content-section container detail-container">
-        <div className="detail-overview-layout">
-          <article className="detail-overview-copy">
-            <h2>{t("overviewTitle")}</h2>
-            <p>{projectOverview}</p>
-          </article>
-          <aside className="detail-information-card">
-            <h3>{t("information")}</h3>
-            <div className="detail-information-row"><span>{t("projectType")}</span><strong>{project.category}</strong></div>
-            <div className="detail-information-row"><span>{t("technologies")}</span><strong>{projectTechnologies.join(", ")}</strong></div>
-            <div className="detail-information-row"><span>{t("status")}</span><strong className="detail-status"><i />{project.status}</strong></div>
-          </aside>
-        </div>
-      </section>
-
-      <section className="detail-features-section">
-        <div className="container detail-container">
-          <div className="detail-section-heading"><h2>{t("featuresTitle")}</h2><p>{t("featuresDescription")}</p></div>
-          <div className="detail-feature-grid">
-            {projectFeatures.map((feature, index) => {
-              const Icon = featureIcons[index % featureIcons.length];
-              return <article className="detail-feature-card" key={`${feature}-${index}`}><span className="detail-feature-icon"><Icon size={21} /></span><h3>{feature}</h3></article>;
-            })}
-          </div>
-        </div>
-      </section>
+      <ProjectScrollStory
+        projectName={projectName}
+        category={project.category}
+        coverUrl={project.coverUrl ?? ""}
+        coverAlt={t("coverPreview", { name: projectName })}
+        overview={projectOverview}
+        technologies={projectTechnologies}
+        status={project.status}
+        features={projectFeatures}
+        labels={{ overviewTitle: t("overviewTitle"), information: t("information"), projectType: t("projectType"), technologies: t("technologies"), status: t("status"), featuresTitle: t("featuresTitle"), featuresDescription: t("featuresDescription"), projectCaseStudy: t("projectCaseStudy"), featuresUnit: t("featuresUnit"), overviewChapter: t("overviewChapter"), capabilitiesChapter: t("capabilitiesChapter") }}
+      />
 
       <section className="detail-stack-section container detail-container">
         <div className="detail-section-heading"><h2>{t("stackTitle")}</h2><p>{t("stackDescription")}</p></div>

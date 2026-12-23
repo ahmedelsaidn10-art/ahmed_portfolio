@@ -68,11 +68,11 @@
 }
 
 .hero:has(.hero-scene) .hero-slab-half-start {
-  clip-path: polygon(0 0, 53% 0, 47% 100%, 0 100%);
+  clip-path: polygon(0 0, 100% 0, 100% calc(53% + 2px), 0 calc(47% + 2px));
 }
 
 .hero:has(.hero-scene) .hero-slab-half-end {
-  clip-path: polygon(53% 0, 100% 0, 100% 100%, 47% 100%);
+  clip-path: polygon(100% calc(53% - 2px), 100% 100%, 0 100%, 0 calc(47% - 2px));
 }
 
 @media (max-width: 767px) {
@@ -82,6 +82,15 @@
     height: 100%;
     transform: rotate(-4deg);
   }
+}
+
+.hero:has(.hero-scene) .hero-slab-rule {
+  display: block;
+  width: 64px;
+  height: 1px;
+  margin: 6px 0;
+  background: #0a0a0b;
+  opacity: 0.35;
 }
 
 .hero:has(.hero-scene) .hero-monogram {
@@ -121,12 +130,20 @@ html[dir="rtl"] .hero:has(.hero-scene) .hero-monogram {
   z-index: 2;
 }
 
+.hero:has(.hero-scene) .hero-slab-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
 @media (max-width: 767px) {
   .hero:has(.hero-scene) .hero-slab-inner {
     gap: 4px;
     padding: 4% 6%;
     transform: rotate(4deg);
   }
+  .hero:has(.hero-scene) .hero-slab-content { gap: 4px; }
 }
 
 .hero:has(.hero-scene) .hero-slab-inner .hero-monogram {
@@ -149,15 +166,6 @@ html[dir="rtl"] .hero:has(.hero-scene) .hero-monogram {
   .hero:has(.hero-scene) .hero-slab-inner .hero-monogram {
     font-size: clamp(96px, 27vw, 150px);
   }
-}
-
-.hero:has(.hero-scene) .hero-slab-rule {
-  display: block;
-  width: 64px;
-  height: 1px;
-  margin: 6px 0;
-  background: #0a0a0b;
-  opacity: 0.35;
 }
 
 .hero:has(.hero-scene) .hero-slab-name {

@@ -32,15 +32,15 @@ export function HeroScene({ monogram }: { monogram: string }) {
         <motion.div
           className="hero-slab-half hero-slab-half-start"
           aria-hidden="true"
-          initial={reduceMotion ? false : { x: "-110%", opacity: 0.7 }}
-          animate={{ x: "0%", opacity: 1 }}
+          initial={reduceMotion ? false : { y: "-110%", opacity: 0.7 }}
+          animate={{ y: "0%", opacity: 1 }}
           transition={panelTransition}
         />
         <motion.div
           className="hero-slab-half hero-slab-half-end"
           aria-hidden="true"
-          initial={reduceMotion ? false : { x: "110%", opacity: 0.7 }}
-          animate={{ x: "0%", opacity: 1 }}
+          initial={reduceMotion ? false : { y: "110%", opacity: 0.7 }}
+          animate={{ y: "0%", opacity: 1 }}
           transition={{ ...panelTransition, delay: reduceMotion ? 0 : 0.06 }}
         />
         <div className="hero-slab-inner">
