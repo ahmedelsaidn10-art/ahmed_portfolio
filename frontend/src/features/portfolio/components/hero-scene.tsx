@@ -1,11 +1,15 @@
 "use client";
 
 import "./hero-layout.css";
+import { motion, useReducedMotion } from "framer-motion";
 
 /* The hero graphic: a slanted orange slab behind the copy with the AE
    monogram as a solid black glyph on top of it. Text keeps its own colour
    and sits above the graphic. */
 export function HeroScene({ monogram }: { monogram: string }) {
+  const reduceMotion = useReducedMotion();
+  const panelTransition = reduceMotion ? { duration: 0 } : { type: "spring" as const, stiffness: 62, damping: 17, mass: 1.05 };
+
   return (
     <div className="hero-scene" aria-hidden="true">
       <svg className="hero-grid" focusable="false">
@@ -25,14 +29,32 @@ export function HeroScene({ monogram }: { monogram: string }) {
         <rect width="100%" height="100%" fill="url(#hero-grid-cells)" mask="url(#hero-grid-mask)" />
       </svg>
       <div className="hero-slab">
+        <motion.div
+          className="hero-slab-half hero-slab-half-start"
+          aria-hidden="true"
+          initial={reduceMotion ? false : { x: "-110%", opacity: 0.7 }}
+          animate={{ x: "0%", opacity: 1 }}
+          transition={panelTransition}
+        />
+        <motion.div
+          className="hero-slab-half hero-slab-half-end"
+          aria-hidden="true"
+          initial={reduceMotion ? false : { x: "110%", opacity: 0.7 }}
+          animate={{ x: "0%", opacity: 1 }}
+          transition={{ ...panelTransition, delay: reduceMotion ? 0 : 0.06 }}
+        />
         <div className="hero-slab-inner">
-          <div className="hero-monogram" dir="ltr">
-            <span className="hero-monogram-part hero-monogram-part-start">{monogram.slice(0, 1)}</span>
-            <span className="hero-monogram-part hero-monogram-part-end">{monogram.slice(1)}</span>
-          </div>
-          <span className="hero-slab-rule" />
-          <span className="hero-slab-name">AHMED ELSAYED</span>
-          <span className="hero-slab-role">FULL-STACK DEVELOPER</span>
+          <motion.div
+            className="hero-slab-content"
+            initial={reduceMotion ? false : { opacity: 0, y: 14, filter: "blur(5px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            transition={{ duration: reduceMotion ? 0 : 0.65, delay: reduceMotion ? 0 : 0.34, ease: [0.2, 0.75, 0.25, 1] }}
+          >
+            <div className="hero-monogram" dir="ltr">{monogram}</div>
+            <span className="hero-slab-rule" />
+            <span className="hero-slab-name">AHMED ELSAYED</span>
+            <span className="hero-slab-role">FULL-STACK DEVELOPER</span>
+          </motion.div>
         </div>
       </div>
     </div>

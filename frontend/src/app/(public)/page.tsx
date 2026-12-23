@@ -21,7 +21,6 @@ import { publicPortfolioApi } from "@/features/portfolio/public-portfolio-api";
 import { useUiPreferences } from "@/providers/ui-preferences-provider";
 import { PageLoadError, PageLoading } from "@/components/shared/data-state";
 import { HeroScene } from "@/features/portfolio/components/hero-scene";
-import { MonogramJourney } from "@/features/portfolio/components/monogram-journey";
 import { CertificateLightbox, type CertificateInfo } from "@/features/portfolio/components/certificate-lightbox";
 import { useScrollReveal } from "@/features/portfolio/components/use-scroll-reveal";
 import "@/features/portfolio/components/sections-extra.css";
@@ -110,7 +109,6 @@ export default function HomePage() {
 
   return (
     <main id="page-root">
-      <MonogramJourney monogram="AE" />
       <section className="hero" id="home">
         <HeroScene monogram="AE" />
         <div className="container hero-copy">
