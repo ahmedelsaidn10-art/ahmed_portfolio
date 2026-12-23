@@ -32,16 +32,17 @@ export function ProjectCinematicVisual({
       const flow = trackRef.current?.closest<HTMLElement>(".detail-cinematic-layout");
 
       const addScrollMotion = (mobile: boolean) => {
-        if (image && flow) {
-          gsap.fromTo(image, { y: -18, scale: 0.94, rotate: -1.5 }, {
-            y: () => Math.min(window.innerHeight * (mobile ? 0.1 : 0.23), mobile ? 72 : 190),
-            scale: 1,
+        const hero = flow?.querySelector<HTMLElement>(".detail-hero-section");
+        if (image && hero) {
+          gsap.fromTo(image, { yPercent: 12, scale: 1.06, rotate: -1.6 }, {
+            yPercent: 0,
+            scale: mobile ? 0.94 : 0.9,
             rotate: 0,
             ease: "none",
             scrollTrigger: {
-              trigger: flow,
+              trigger: hero,
               start: "top top",
-              end: "bottom bottom",
+              end: "bottom top+=18%",
               scrub: 0.8,
               invalidateOnRefresh: true,
             },
@@ -81,7 +82,6 @@ export function ProjectCinematicVisual({
       };
 
       media.add("(min-width: 861px) and (prefers-reduced-motion: no-preference)", () => addScrollMotion(false));
-      media.add("(max-width: 860px) and (prefers-reduced-motion: no-preference)", () => addScrollMotion(true));
       return () => media.revert();
     }, trackRef);
 

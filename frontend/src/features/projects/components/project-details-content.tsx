@@ -100,8 +100,9 @@ export function ProjectDetailsContent({ slug }: { slug: string }) {
         </div>
       </div>
 
-      <div className="detail-fullwidth-sections container detail-container">
+      <div className="detail-fullwidth-sections">
       <section className="detail-stack-section">
+        <div className="container detail-container">
         <div className="detail-section-heading"><h2>{t("stackTitle")}</h2><p>{t("stackDescription")}</p></div>
         <div className="detail-stack-grid">
           {projectTechnologies.map((technology, index) => {
@@ -109,9 +110,11 @@ export function ProjectDetailsContent({ slug }: { slug: string }) {
             return <div className="detail-stack-item" key={technology}><Icon size={21} aria-hidden="true" /><span>{technology}</span></div>;
           })}
         </div>
+        </div>
       </section>
 
       <section className="detail-screenshots-section">
+          <div className="container detail-container">
           <div className="detail-section-heading"><h2>{t("screenshotsTitle")}</h2><p>{t("screenshotsDescription")}</p></div>
           <div className="detail-screenshot-grid">
             {project.gallery.map((screenshot, index) => (
@@ -121,11 +124,14 @@ export function ProjectDetailsContent({ slug }: { slug: string }) {
               </button>
             ))}
           </div>
+          </div>
       </section>
 
       <section className="detail-role-section">
+        <div className="container detail-container">
         <h2>{t("roleTitle")}</h2>
         <p>{project.roleDescription[language] || project.roleDescription.en}</p>
+        </div>
       </section>
       </div>
 

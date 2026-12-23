@@ -191,13 +191,13 @@ html[data-theme="light"] .service-item:hover .service-title { color: var(--accen
    and the role caption travel in from the page edge beside it - left in Arabic,
    mirrored to the right in English - with only a light 4% scale. */
 [data-motion="on"] [data-reveal="mark"].is-in .about-mark-glyph {
-  animation: reveal-mark 900ms var(--ease) var(--d, 0ms) both;
+  animation: reveal-mark 1200ms var(--ease) var(--d, 0ms) both;
 }
 [data-motion="on"] [data-reveal="mark"].is-in .about-mark-foot {
-  animation: reveal-foot 700ms var(--ease) calc(var(--d, 0ms) + 240ms) both;
+  animation: reveal-foot 900ms var(--ease) calc(var(--d, 0ms) + 300ms) both;
 }
 [data-motion="on"] [data-reveal="mark"].is-in .about-mark-name {
-  animation: reveal-name 400ms var(--ease) calc(var(--d, 0ms) + 120ms) both;
+  animation: reveal-name 520ms var(--ease) calc(var(--d, 0ms) + 180ms) both;
 }
 
 /* the numerals hold their outline until their row arrives, then fill */

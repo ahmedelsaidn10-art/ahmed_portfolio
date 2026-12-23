@@ -28,7 +28,7 @@ const REVEAL_SPECS: RevealSpec[] = [
   { selector: "#about h2", kind: "line", base: 140, stagger: 0 },
   { selector: "#about .about-lead", kind: "line", base: 220, stagger: 0 },
   { selector: "#about .focus-list li", kind: "line", base: 300, stagger: 90 },
-  { selector: "#about .about-mark", kind: "mark", base: 40, stagger: 0 },
+  { selector: "#about .about-mark", kind: "mark", base: 100, stagger: 0 },
   { selector: "#skills .container", kind: "section", base: 0, stagger: 0 },
   { selector: "#skills .scene-head", kind: "line", base: 60, stagger: 0 },
   { selector: "#skills .skill-row", kind: "line", base: 120, stagger: 80 },
@@ -90,6 +90,9 @@ export function useScrollReveal(rootId: string, deps: readonly unknown[] = []) {
     };
     const inView = (element: HTMLElement) => {
       const rect = element.getBoundingClientRect();
+      if (element.dataset.reveal === "mark") {
+        return rect.top < window.innerHeight * 0.68 && rect.bottom > window.innerHeight * 0.08;
+      }
       return rect.top < window.innerHeight * 0.84 && rect.bottom > 0;
     };
     const sweep = () => {
@@ -98,14 +101,16 @@ export function useScrollReveal(rootId: string, deps: readonly unknown[] = []) {
       });
     };
 
-    const observer = new IntersectionObserver((entries) => {
+    const revealWithObserver: IntersectionObserverCallback = (entries, observer) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
         reveal(entry.target as HTMLElement);
         observer.unobserve(entry.target);
       });
-    }, { threshold: 0, rootMargin: "0px 0px 16% 0px" });
-    targets.forEach((element) => observer.observe(element));
+    };
+    const regularObserver = new IntersectionObserver(revealWithObserver, { threshold: 0, rootMargin: "0px 0px 16% 0px" });
+    const markObserver = new IntersectionObserver(revealWithObserver, { threshold: 0, rootMargin: "0px 0px -32% 0px" });
+    targets.forEach((element) => (element.dataset.reveal === "mark" ? markObserver : regularObserver).observe(element));
 
     /* Reveal whatever is already in view before the first paint, so an element
        that is on screen never shows for a moment and then blinks back to its
@@ -123,7 +128,8 @@ export function useScrollReveal(rootId: string, deps: readonly unknown[] = []) {
     const lateSweep = window.setTimeout(sweep, 1200);
 
     return () => {
-      observer.disconnect();
+      regularObserver.disconnect();
+      markObserver.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
       if (frame) window.cancelAnimationFrame(frame);

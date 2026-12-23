@@ -76,19 +76,19 @@ export function ProjectScrollStory({ projectName, category, overview, technologi
           <p>{overview}</p>
         </article>
 
-        <aside className="detail-information-card detail-scroll-information">
+        <aside className="detail-information-card detail-scroll-information" data-cinematic-step="information">
           <h3>{labels.information}</h3>
           <div className="detail-information-row"><span>{labels.projectType}</span><strong>{category}</strong></div>
           <div className="detail-information-row"><span>{labels.technologies}</span><strong>{technologies.join(", ")}</strong></div>
           <div className="detail-information-row"><span>{labels.status}</span><strong className="detail-status"><i />{status}</strong></div>
         </aside>
 
-        <div className="detail-scroll-chapter detail-scroll-features" data-cinematic-step="features">
+        <div className="detail-scroll-chapter detail-scroll-features">
           <span className="detail-scroll-chapter-index">{labels.capabilitiesChapter}</span>
           <div className="detail-section-heading"><h2>{labels.featuresTitle}</h2><p>{labels.featuresDescription}</p></div>
           <ol>
             {features.map((feature, index) => (
-              <li key={`${feature}-${index}`}>
+              <li key={`${feature}-${index}`} data-cinematic-step={`feature-${index + 1}`}>
                 <span className="detail-scroll-feature-number">{String(index + 1).padStart(2, "0")}</span>
                 <span>{feature}</span>
                 <Check size={17} aria-hidden="true" />
