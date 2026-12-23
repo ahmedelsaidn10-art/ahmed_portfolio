@@ -1548,6 +1548,7 @@ textarea.admin-setting-input { min-height: 83px; resize: vertical; line-height: 
 /* Project detail: keep the cover beside the story and let it travel with scroll. */
 .detail-cinematic-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .94fr); align-items: stretch; gap: clamp(38px, 6vw, 86px); }
 .detail-cinematic-content { min-width: 0; }
+.detail-cinematic-content .detail-hero-layout { grid-template-columns: minmax(0, 1fr); }
 .detail-cinematic-visual-track { position: relative; grid-column: 2; grid-row: 1; min-width: 0; padding-top: 72px; }
 .detail-cinematic-content { grid-column: 1; grid-row: 1; }
 [dir="rtl"] .detail-cinematic-visual-track { grid-column: 1; }

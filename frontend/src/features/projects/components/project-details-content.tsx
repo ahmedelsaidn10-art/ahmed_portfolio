@@ -97,8 +97,11 @@ export function ProjectDetailsContent({ slug }: { slug: string }) {
         features={projectFeatures}
         labels={{ overviewTitle: t("overviewTitle"), information: t("information"), projectType: t("projectType"), technologies: t("technologies"), status: t("status"), featuresTitle: t("featuresTitle"), featuresDescription: t("featuresDescription"), projectCaseStudy: t("projectCaseStudy"), featuresUnit: t("featuresUnit"), overviewChapter: t("overviewChapter"), capabilitiesChapter: t("capabilitiesChapter") }}
       />
+        </div>
+      </div>
 
-      <section className="detail-stack-section" data-cinematic-step="stack">
+      <div className="detail-fullwidth-sections container detail-container">
+      <section className="detail-stack-section">
         <div className="detail-section-heading"><h2>{t("stackTitle")}</h2><p>{t("stackDescription")}</p></div>
         <div className="detail-stack-grid">
           {projectTechnologies.map((technology, index) => {
@@ -108,7 +111,7 @@ export function ProjectDetailsContent({ slug }: { slug: string }) {
         </div>
       </section>
 
-      <section className="detail-screenshots-section" data-cinematic-step="screenshots">
+      <section className="detail-screenshots-section">
           <div className="detail-section-heading"><h2>{t("screenshotsTitle")}</h2><p>{t("screenshotsDescription")}</p></div>
           <div className="detail-screenshot-grid">
             {project.gallery.map((screenshot, index) => (
@@ -120,11 +123,10 @@ export function ProjectDetailsContent({ slug }: { slug: string }) {
           </div>
       </section>
 
-      <section className="detail-role-section" data-cinematic-step="role">
+      <section className="detail-role-section">
         <h2>{t("roleTitle")}</h2>
         <p>{project.roleDescription[language] || project.roleDescription.en}</p>
       </section>
-        </div>
       </div>
 
       <nav className="detail-bottom-nav" aria-label={t("projectNavigation")}>
