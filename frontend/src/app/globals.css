@@ -910,12 +910,9 @@ html[lang="ar"] .detail-scroll-visual-meta { letter-spacing: 0; }
 .contact-form input:focus, .contact-form textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent); }
 .contact-form input::placeholder, .contact-form textarea::placeholder { color: var(--muted); opacity: .75; }
 .contact-form-submit { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 9px; justify-self: start; margin-top: 2px; padding: 11px 20px; border: 0; border-radius: 8px; cursor: pointer; }
-.contact-dialog { width: min(100%, 620px); padding: clamp(22px, 3vw, 32px); border-color: color-mix(in srgb, var(--accent) 20%, var(--border)); background: radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 42%), var(--surface); box-shadow: 0 34px 110px rgb(0 0 0 / 48%), 0 0 0 1px rgb(255 255 255 / 2%) inset; }
-.contact-dialog-heading { display: grid; grid-template-columns: 44px minmax(0, 1fr); grid-template-areas: "icon eyebrow" "icon title" "icon description"; align-items: center; column-gap: 12px; row-gap: 3px; margin-bottom: 20px; padding-inline-end: 32px; }
-.contact-dialog-icon { grid-area: icon; width: 42px; height: 42px; margin: 0; border-radius: 12px; box-shadow: 0 8px 24px color-mix(in srgb, var(--accent) 16%, transparent); }
-.contact-dialog-heading .eyebrow { grid-area: eyebrow; align-self: end; letter-spacing: .12em; }
-.contact-dialog-heading h2 { grid-area: title; font-size: clamp(20px, 3vw, 25px); }
-.contact-dialog-heading p { grid-area: description; align-self: start; }
+.contact-dialog { width: min(100%, 560px); padding: 23px; border-color: color-mix(in srgb, var(--accent) 20%, var(--border)); background: radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 42%), var(--surface); box-shadow: 0 34px 110px rgb(0 0 0 / 48%), 0 0 0 1px rgb(255 255 255 / 2%) inset; }
+.contact-dialog-heading { display: block; margin: 0 0 14px; padding-inline-end: 40px; }
+.contact-dialog-heading h2 { margin: 0; color: var(--foreground); font-size: 16px; font-weight: 650; line-height: 1.5; letter-spacing: 0; }
 .contact-form { gap: 13px; }
 .contact-form-row { gap: 12px; }
 .contact-form label { gap: 6px; font-size: 11px; }
@@ -941,10 +938,9 @@ html[data-theme="light"] .contact-form-notice.contact-form-error { border-color:
 .contact-dialog[dir="rtl"] .contact-form-submit > svg { transform: rotate(180deg); }
 @media (max-width: 600px) {
   .contact-dialog-backdrop { align-items: end; padding: 10px; }
-  .contact-dialog { max-height: calc(100dvh - 20px); padding: 22px 18px calc(18px + env(safe-area-inset-bottom)); border-radius: 18px 18px 13px 13px; }
-  .contact-dialog-heading { grid-template-columns: 38px minmax(0, 1fr); column-gap: 10px; margin-bottom: 17px; }
-  .contact-dialog-icon { width: 36px; height: 36px; border-radius: 10px; }
-  .contact-dialog-heading h2 { font-size: 20px; }
+  .contact-dialog { max-height: calc(100dvh - 20px); padding: 20px 16px calc(16px + env(safe-area-inset-bottom)); border-radius: 18px 18px 13px 13px; }
+  .contact-dialog-heading { margin-bottom: 12px; }
+  .contact-dialog-heading h2 { font-size: 15px; }
   .contact-form-row { grid-template-columns: 1fr; }
   .contact-form-submit { width: 100%; }
 }

@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowUpRight, Check, Mail, X } from "lucide-react";
+import { ArrowUpRight, Check, X } from "lucide-react";
 import { useUiPreferences } from "@/providers/ui-preferences-provider";
 import { messagesApi } from "@/features/messages/services/messages-api";
 
@@ -72,12 +72,9 @@ export function ContactMessageForm() {
       {open && <div className="contact-dialog-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setOpen(false); }}>
         <section className="contact-dialog" role="dialog" aria-modal="true" aria-labelledby="contact-dialog-title" dir={locale === "ar" ? "rtl" : "ltr"}>
           <button className="contact-dialog-close" type="button" onClick={() => setOpen(false)} aria-label={t("closeContactForm")}><X size={19} /></button>
-          <div className="contact-dialog-heading">
-            <span className="contact-dialog-icon"><Mail size={20} /></span>
-            <span className="eyebrow">{t("contactFormEyebrow")}</span>
-            <h2 id="contact-dialog-title">{t("contactFormTitle")}</h2>
-            <p>{t("contactFormDescription")}</p>
-          </div>
+          <header className="contact-dialog-heading">
+            <h2 id="contact-dialog-title">{t("contactFormEyebrow")}</h2>
+          </header>
 
           {readyToSend && <p className="contact-form-notice" role="status"><Check size={16} />{locale === "ar" ? "وصلت رسالتك بنجاح، شكرًا لتواصلك." : "Your message was sent successfully. Thank you for reaching out."}</p>}
           {sendError && <p className="contact-form-notice contact-form-error" role="alert">{sendError}</p>}
