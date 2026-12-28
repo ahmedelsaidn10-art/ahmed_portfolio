@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
-import { ArrowUpRight, Check, X } from "lucide-react";
+import { ArrowUpRight, Check, Mail, X } from "lucide-react";
 import { useUiPreferences } from "@/providers/ui-preferences-provider";
 import { messagesApi } from "@/features/messages/services/messages-api";
 
@@ -69,11 +70,14 @@ export function ContactMessageForm() {
         {t("contactMe")} <ArrowUpRight size={17} />
       </button>
 
-      {open && <div className="contact-dialog-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setOpen(false); }}>
+      {open && typeof document !== "undefined" && createPortal(<div className="contact-dialog-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setOpen(false); }}>
         <section className="contact-dialog" role="dialog" aria-modal="true" aria-labelledby="contact-dialog-title" dir={locale === "ar" ? "rtl" : "ltr"}>
           <button className="contact-dialog-close" type="button" onClick={() => setOpen(false)} aria-label={t("closeContactForm")}><X size={19} /></button>
           <header className="contact-dialog-heading">
-            <h2 id="contact-dialog-title">{t("contactFormEyebrow")}</h2>
+            <span className="contact-dialog-icon" aria-hidden="true"><Mail size={20} /></span>
+            <span className="eyebrow">{t("contactFormEyebrow")}</span>
+            <h2 id="contact-dialog-title">{t("contactFormTitle")}</h2>
+            <p>{t("contactFormDescription")}</p>
           </header>
 
           {readyToSend && <p className="contact-form-notice" role="status"><Check size={16} />{locale === "ar" ? "وصلت رسالتك بنجاح، شكرًا لتواصلك." : "Your message was sent successfully. Thank you for reaching out."}</p>}
@@ -88,7 +92,7 @@ export function ContactMessageForm() {
             <button className="button-primary contact-form-submit" type="submit" disabled={sending}>{sending ? (locale === "ar" ? "جارٍ الإرسال…" : "Sending…") : t("sendMessage")} <ArrowUpRight size={16} /></button>
           </form>
         </section>
-      </div>}
+      </div>, document.body)}
     </>
   );
 }
