@@ -941,7 +941,7 @@ html[data-theme="light"] .contact-form-notice.contact-form-error { border-color:
 .contact-dialog[dir="rtl"] .contact-form input[type="email"] { direction: ltr; text-align: right; }
 .contact-dialog[dir="rtl"] .contact-form-submit > svg { transform: rotate(180deg); }
 @media (max-width: 600px) {
-  .contact-dialog-backdrop { align-items: end; padding: 10px; }
+  .contact-dialog-backdrop { align-items: center; padding: 10px; }
   .contact-dialog { max-height: calc(100dvh - 20px); padding: 20px 16px calc(16px + env(safe-area-inset-bottom)); border-radius: 18px 18px 13px 13px; }
   .contact-dialog-heading { margin-bottom: 12px; }
   .contact-dialog-heading h2 { font-size: 15px; }
