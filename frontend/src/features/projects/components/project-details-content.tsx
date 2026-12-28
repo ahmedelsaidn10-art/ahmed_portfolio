@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useUiPreferences } from "@/providers/ui-preferences-provider";
 import {
@@ -25,7 +25,9 @@ export function ProjectDetailsContent({ slug }: { slug: string }) {
   const [project, setProject] = useState<ProjectDto | null>(null);
   const [loadState, setLoadState] = useState<"loading" | "ready" | "not-found" | "error">("loading");
   const [retryCount, setRetryCount] = useState(0);
-  const [activeScreenshot, setActiveScreenshot] = useState<string | null>(null);
+  const [activeScreenshot, setActiveScreenshot] = useState<{ url: string; alt: string } | null>(null);
+  const lightboxRef = useRef<HTMLDivElement>(null);
+  const lightboxCloseRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     let active = true;
     publicProjectsApi.get(slug).then((item) => {
@@ -38,6 +40,43 @@ export function ProjectDetailsContent({ slug }: { slug: string }) {
     });
     return () => { active = false; };
   }, [slug, retryCount]);
+  useEffect(() => {
+    if (!activeScreenshot) return;
+    const previousOverflow = document.body.style.overflow;
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    document.body.style.overflow = "hidden";
+    lightboxCloseRef.current?.focus();
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setActiveScreenshot(null);
+        return;
+      }
+      if (event.key !== "Tab" || !lightboxRef.current) return;
+      const focusable = Array.from(lightboxRef.current.querySelectorAll<HTMLElement>("button:not([disabled]), a[href], input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex='-1'])"));
+      if (!focusable.length) {
+        event.preventDefault();
+        lightboxRef.current.focus();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+      if (previousFocus?.isConnected) previousFocus.focus();
+    };
+  }, [activeScreenshot]);
   if (loadState !== "ready" || !project) {
     const title = loadState === "loading" ? t("loadingTitle") : loadState === "not-found" ? t("notFoundTitle") : t("loadErrorTitle");
     const description = loadState === "loading" ? t("loadingDescription") : loadState === "not-found" ? t("notFoundDescription") : t("loadErrorDescription");
@@ -121,7 +160,7 @@ export function ProjectDetailsContent({ slug }: { slug: string }) {
           <div className="detail-section-heading"><h2>{t("screenshotsTitle")}</h2><p>{t("screenshotsDescription")}</p></div>
           <div className="detail-screenshot-grid">
             {project.gallery.map((screenshot, index) => (
-              <button className="detail-screenshot" key={`${screenshot.url}-${index}`} type="button" onClick={() => setActiveScreenshot(screenshot.url)} aria-label={t("openScreenshot", { number: index + 1 })}>
+              <button className="detail-screenshot" key={`${screenshot.url}-${index}`} type="button" onClick={() => setActiveScreenshot({ url: screenshot.url, alt: screenshot.alt[language] || projectName })} aria-label={t("openScreenshot", { number: index + 1 })}>
                 <Image src={screenshot.url} alt={screenshot.alt[language] || projectName} width={1360} height={768} sizes="(max-width: 720px) 100vw, 33vw" />
                 <span><ZoomIn size={19} /></span>
               </button>
@@ -145,9 +184,9 @@ export function ProjectDetailsContent({ slug }: { slug: string }) {
         </div>
       </nav>
 
-      {activeScreenshot && <div className="detail-lightbox" role="dialog" aria-modal="true" aria-label={t("screenshotPreview")} onClick={() => setActiveScreenshot(null)}>
-        <button type="button" className="detail-lightbox-close" aria-label={t("closePreview")} onClick={() => setActiveScreenshot(null)}><X size={22} /></button>
-        <Image src={activeScreenshot} alt={t("coverPreview", { name: projectName })} width={1360} height={768} onClick={(event) => event.stopPropagation()} />
+      {activeScreenshot && <div ref={lightboxRef} tabIndex={-1} className="detail-lightbox" role="dialog" aria-modal="true" aria-label={t("screenshotPreview")} onClick={() => setActiveScreenshot(null)}>
+        <button ref={lightboxCloseRef} type="button" className="detail-lightbox-close" aria-label={t("closePreview")} onClick={() => setActiveScreenshot(null)}><X size={22} /></button>
+        <Image src={activeScreenshot.url} alt={activeScreenshot.alt} width={1360} height={768} onClick={(event) => event.stopPropagation()} />
       </div>}
     </main>
   );
