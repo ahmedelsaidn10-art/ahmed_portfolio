@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import "@/features/portfolio/components/sections-extra.css";
 import { PublicFooter } from "@/components/layout/public-footer";
 import { PublicHeader } from "@/components/layout/public-header";
 
